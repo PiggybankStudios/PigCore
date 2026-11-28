@@ -571,15 +571,15 @@ PEXPI bool IsCurrentUiElementBeingTouched(UiId id)
 }
 PEXPI bool DidTouchStartInsideUiElement(UiId id, uxx touchIndex)
 {
-	Unimplemented(); return false; //TODO: Implement me!
+	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 PEXPI bool WasUiElementTapped(UiId id)
 {
-	Unimplemented(); return false; //TODO: Implement me!
+	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 PEXPI bool WasCurrentUiElementTapped(UiId id)
 {
-	Unimplemented(); return false; //TODO: Implement me!
+	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 
 PEXPI void SetUiElementScroll(UiId elementId, v2 newScroll, v2 newScrollGoto)
