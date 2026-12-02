@@ -96,8 +96,8 @@ Description:
 	
 	PIG_CORE_INLINE bool IsUiElementBeingTouchedStrict(UiId id);
 	PIG_CORE_INLINE bool IsUiElementBeingTouched(UiId id);
-	PIG_CORE_INLINE bool IsCurrentUiElementBeingTouchedStrict(UiId id);
-	PIG_CORE_INLINE bool IsCurrentUiElementBeingTouched(UiId id);
+	PIG_CORE_INLINE bool IsCurrentUiElementBeingTouchedStrict();
+	PIG_CORE_INLINE bool IsCurrentUiElementBeingTouched();
 	PIG_CORE_INLINE bool DidTouchStartInsideUiElement(UiId id, uxx touchIndex);
 	PIG_CORE_INLINE bool WasUiElementTapped(UiId id);
 	PIG_CORE_INLINE bool WasCurrentUiElementTapped(UiId id);
@@ -557,13 +557,13 @@ PEXPI bool IsUiElementBeingTouched(UiId id)
 	}
 	return false;
 }
-PEXPI bool IsCurrentUiElementBeingTouchedStrict(UiId id)
+PEXPI bool IsCurrentUiElementBeingTouchedStrict()
 {
 	UiElement* currentUiElement = GetCurrentUiElement();
 	NotNull(currentUiElement);
 	return IsUiElementBeingTouchedStrict(currentUiElement->id);
 }
-PEXPI bool IsCurrentUiElementBeingTouched(UiId id)
+PEXPI bool IsCurrentUiElementBeingTouched()
 {
 	UiElement* currentUiElement = GetCurrentUiElement();
 	NotNull(currentUiElement);
@@ -571,14 +571,18 @@ PEXPI bool IsCurrentUiElementBeingTouched(UiId id)
 }
 PEXPI bool DidTouchStartInsideUiElement(UiId id, uxx touchIndex)
 {
+	UNUSED(id);
+	UNUSED(touchIndex);
 	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 PEXPI bool WasUiElementTapped(UiId id)
 {
+	UNUSED(id);
 	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 PEXPI bool WasCurrentUiElementTapped(UiId id)
 {
+	UNUSED(id);
 	AssertMsg(false, "Unimplemented!"); return false; //TODO: Implement me!
 }
 
