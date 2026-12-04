@@ -42,6 +42,7 @@ static void KbTextShapeFree(Arena* arenaPntr, void* allocPntr);
 #if COMPILER_IS_CLANG
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wimplicit-fallthrough" //warning: unannotated fall-through between switch labels
+#pragma clang diagnostic ignored "-Wunused-parameter" //warning: unused parameter 'SubtableCount'
 #endif
 #include "third_party/kb_text_shape/kb_text_shape.h"
 #if COMPILER_IS_MSVC
