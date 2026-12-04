@@ -885,13 +885,13 @@ struct Clay_Context
 	// Layout Elements / Render Commands
 	Clay_LayoutElementArray layoutElements;
 	Clay_RenderCommandArray renderCommands;
-	i32Array openLayoutElementStack;
-	i32Array layoutElementChildren;
-	i32Array layoutElementChildrenBuffer;
+	ArrayI32 openLayoutElementStack;
+	ArrayI32 layoutElementChildren;
+	ArrayI32 layoutElementChildrenBuffer;
 	Clay__TextElementDataArray textElementData;
-	i32Array imageElementPointers;
-	i32Array reusableElementIndexBuffer;
-	i32Array layoutElementClipElementIds;
+	ArrayI32 imageElementPointers;
+	ArrayI32 reusableElementIndexBuffer;
+	ArrayI32 layoutElementClipElementIds;
 	// Configs
 	Clay__LayoutConfigArray layoutConfigs;
 	Clay__ElementConfigArray elementConfigs;
@@ -908,17 +908,17 @@ struct Clay_Context
 	Clay__LayoutElementTreeNodeArray layoutElementTreeNodeArray1;
 	Clay__LayoutElementTreeRootArray layoutElementTreeRoots;
 	Clay__LayoutElementHashMapItemArray layoutElementsHashMapInternal;
-	i32Array layoutElementsHashMap;
+	ArrayI32 layoutElementsHashMap;
 	Clay__MeasureTextCacheItemArray measureTextHashMapInternal;
-	i32Array measureTextHashMapInternalFreeList;
-	i32Array measureTextHashMap;
+	ArrayI32 measureTextHashMapInternalFreeList;
+	ArrayI32 measureTextHashMap;
 	Clay__MeasuredWordArray measuredWords;
-	i32Array measuredWordsFreeList;
-	i32Array openClipElementStack;
+	ArrayI32 measuredWordsFreeList;
+	ArrayI32 openClipElementStack;
 	Clay__ElementIdArray pointerOverIds;
 	Clay__ScrollContainerDataInternalArray scrollContainerDatas;
-	boolArray treeNodeVisited;
-	charArray dynamicStringData;
+	ArrayBool treeNodeVisited;
+	ArrayChar dynamicStringData;
 	Clay__DebugElementDataArray debugElementData;
 };
 

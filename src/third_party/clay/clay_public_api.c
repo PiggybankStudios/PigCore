@@ -45,12 +45,12 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 	if (context->booleanWarnings.maxElementsExceeded) { return; }
 	context->pointerInfo.position = position;
 	context->pointerOverIds.length = 0;
-	i32Array dfsBuffer = context->layoutElementChildrenBuffer;
+	ArrayI32 dfsBuffer = context->layoutElementChildrenBuffer;
 	for (i32 rootIndex = context->layoutElementTreeRoots.length - 1; rootIndex >= 0; --rootIndex)
 	{
 		dfsBuffer.length = 0;
 		Clay__LayoutElementTreeRoot* root = Clay__LayoutElementTreeRootArray_Get(&context->layoutElementTreeRoots, rootIndex);
-		i32Array_Add(&dfsBuffer, (i32)root->layoutElementIndex);
+		ArrayI32_Add(&dfsBuffer, (i32)root->layoutElementIndex);
 		context->treeNodeVisited.items[0] = false;
 		bool found = false;
 		while (dfsBuffer.length > 0)
@@ -61,7 +61,7 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 				continue;
 			}
 			context->treeNodeVisited.items[dfsBuffer.length - 1] = true;
-			Clay_LayoutElement* currentElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&dfsBuffer, (int)dfsBuffer.length - 1));
+			Clay_LayoutElement* currentElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&dfsBuffer, (int)dfsBuffer.length - 1));
 			Clay_LayoutElementHashMapItem* mapItem = Clay__GetHashMapItem(currentElement->id); // TODO think of a way around this, maybe the fact that it's essentially a binary tree limits the cost, but the worst case is not great
 			rec elementBox = mapItem->boundingBox;
 			elementBox.x -= root->pointerOffset.x;
@@ -89,7 +89,7 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 				}
 				for (i32 i = currentElement->childrenOrTextContent.children.length - 1; i >= 0; --i)
 				{
-					i32Array_Add(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
+					ArrayI32_Add(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
 					context->treeNodeVisited.items[dfsBuffer.length - 1] = false; // TODO needs to be ranged checked
 				}
 			}
@@ -368,7 +368,7 @@ CLAY_DECOR void Clay_BeginLayout(void)
 		.id = CLAY_ID("Clay__RootContainer"),
 		.layout = { .sizing = {CLAY_SIZING_FIXED((rootDimensions.width)), CLAY_SIZING_FIXED(rootDimensions.height)} }
 	});
-	i32Array_Add(&context->openLayoutElementStack, 0);
+	ArrayI32_Add(&context->openLayoutElementStack, 0);
 	Clay__LayoutElementTreeRootArray_Add(&context->layoutElementTreeRoots, NEW_STRUCT(Clay__LayoutElementTreeRoot) { .layoutElementIndex = 0 });
 }
 
@@ -496,7 +496,7 @@ WASM_EXPORT("Clay_GetElementData")
 CLAY_DECOR Clay_ElementData Clay_GetElementData(Clay_ElementId id)
 {
 	Clay_LayoutElementHashMapItem* item = Clay__GetHashMapItem(id.id);
-	if(item == &Clay_LayoutElementHashMapItem_DEFAULT)
+	if(item == &Clay__LayoutElementHashMapItemArray_DEFAULT)
 	{
 		return NEW_STRUCT(Clay_ElementData) ZEROED;
 	}

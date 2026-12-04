@@ -362,6 +362,7 @@ PEXPI UiElement* GetUiElementParent(UiElement* element, uxx ancestorIndex)
 	}
 	return result;
 }
+//TODO: We should make this faster, it was the main bottleneck in a long list of items
 PEXPI UiElement* GetUiElementChild(UiElement* element, uxx childIndex)
 {
 	DebugNotNull(element);

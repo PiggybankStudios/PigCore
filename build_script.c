@@ -1264,8 +1264,8 @@ int main(int argc, char* argv[])
 				AddStr(&javascriptFiles, StrLit("../../src/wasm/wasm_main.js"));
 				ConcatAllFilesIntoSingleFile(&javascriptFiles, StrLit("combined.js"));
 				
-				CopyFileToPath(StrLit("../../src/wasm/wasm_app_style.css"), StrLit("main.css"), true);
-				CopyFileToPath(StrLit("../../src/wasm/wasm_app_index.html"), StrLit("index.html"), true);
+				CopyFileToPath(StrLit("../../src/wasm/wasm_app_style.css"), StrLit("main.css"));
+				CopyFileToPath(StrLit("../../src/wasm/wasm_app_index.html"), StrLit("index.html"));
 			}
 			
 			chdir("..");
@@ -1456,7 +1456,7 @@ int main(int argc, char* argv[])
 			PrintLine("[Built %s for Playdate!]", FILENAME_PDEX_ELF);
 			
 			mkdir("playdate_data", FOLDER_PERMISSIONS);
-			CopyFileToFolder(StrLit(FILENAME_PDEX_ELF), StrLit("playdate_data"), true);
+			CopyFileToFolder(StrLit(FILENAME_PDEX_ELF), StrLit("playdate_data"));
 		}
 		
 		// +==============================+
@@ -1505,7 +1505,7 @@ int main(int argc, char* argv[])
 			PrintLine("[Built %s for Playdate Simulator!]", FILENAME_PDEX_DLL);
 			
 			mkdir("playdate_data", FOLDER_PERMISSIONS);
-			CopyFileToFolder(StrLit(FILENAME_PDEX_DLL), StrLit("playdate_data"), true);
+			CopyFileToFolder(StrLit(FILENAME_PDEX_DLL), StrLit("playdate_data"));
 		}
 		
 		// +==============================+
@@ -1513,7 +1513,7 @@ int main(int argc, char* argv[])
 		// +==============================+
 		if (BUILD_PLAYDATE_DEVICE || BUILD_PLAYDATE_SIMULATOR)
 		{
-			CopyFileToFolder(StrLit("../pdxinfo"), StrLit("playdate_data"), true);
+			CopyFileToFolder(StrLit("../pdxinfo"), StrLit("playdate_data"));
 			
 			CliArgs cmd = EMPTY;
 			AddArgList(&cmd, &pigCoreCompilerFlags);

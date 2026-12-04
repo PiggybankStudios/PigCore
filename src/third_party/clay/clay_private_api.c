@@ -7,7 +7,7 @@ Description:
 	** Was a piece of original clay.h (zlib LICENSE attached below)
 */
 
-Str8 Clay__WriteStringToCharBuffer(charArray* buffer, Str8 string)
+Str8 Clay__WriteStringToCharBuffer(ArrayChar* buffer, Str8 string)
 {
 	for (uxx cIndex = 0; cIndex < string.length; cIndex++)
 	{
@@ -20,22 +20,22 @@ Str8 Clay__WriteStringToCharBuffer(charArray* buffer, Str8 string)
 Clay_LayoutElement* Clay__GetOpenLayoutElement(void)
 {
 	Clay_Context* context = Clay_GetCurrentContext();
-	return Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 1));
+	return Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 1));
 }
 CLAY_DECOR u32 Clay__GetParentElementId(void)
 {
 	Clay_Context* context = Clay_GetCurrentContext();
-	return Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2))->id;
+	return Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2))->id;
 }
 
 Clay_LayoutConfig* Clay__StoreLayoutConfig(Clay_LayoutConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &CLAY_LAYOUT_DEFAULT : Clay__LayoutConfigArray_Add(&Clay_GetCurrentContext()->layoutConfigs, config); }
-CLAY_DECOR Clay_TextElementConfig* Clay__StoreTextElementConfig(Clay_TextElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_TextElementConfig_DEFAULT : Clay__TextElementConfigArray_Add(&Clay_GetCurrentContext()->textElementConfigs, config); }
-Clay_ImageElementConfig* Clay__StoreImageElementConfig(Clay_ImageElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_ImageElementConfig_DEFAULT : Clay__ImageElementConfigArray_Add(&Clay_GetCurrentContext()->imageElementConfigs, config); }
-Clay_FloatingElementConfig* Clay__StoreFloatingElementConfig(Clay_FloatingElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_FloatingElementConfig_DEFAULT : Clay__FloatingElementConfigArray_Add(&Clay_GetCurrentContext()->floatingElementConfigs, config); }
-Clay_CustomElementConfig* Clay__StoreCustomElementConfig(Clay_CustomElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_CustomElementConfig_DEFAULT : Clay__CustomElementConfigArray_Add(&Clay_GetCurrentContext()->customElementConfigs, config); }
-Clay_ScrollElementConfig* Clay__StoreScrollElementConfig(Clay_ScrollElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_ScrollElementConfig_DEFAULT : Clay__ScrollElementConfigArray_Add(&Clay_GetCurrentContext()->scrollElementConfigs, config); }
-Clay_BorderElementConfig* Clay__StoreBorderElementConfig(Clay_BorderElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_BorderElementConfig_DEFAULT : Clay__BorderElementConfigArray_Add(&Clay_GetCurrentContext()->borderElementConfigs, config); }
-Clay_SharedElementConfig* Clay__StoreSharedElementConfig(Clay_SharedElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay_SharedElementConfig_DEFAULT : Clay__SharedElementConfigArray_Add(&Clay_GetCurrentContext()->sharedElementConfigs, config); }
+CLAY_DECOR Clay_TextElementConfig* Clay__StoreTextElementConfig(Clay_TextElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__TextElementConfigArray_DEFAULT : Clay__TextElementConfigArray_Add(&Clay_GetCurrentContext()->textElementConfigs, config); }
+Clay_ImageElementConfig* Clay__StoreImageElementConfig(Clay_ImageElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__ImageElementConfigArray_DEFAULT : Clay__ImageElementConfigArray_Add(&Clay_GetCurrentContext()->imageElementConfigs, config); }
+Clay_FloatingElementConfig* Clay__StoreFloatingElementConfig(Clay_FloatingElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__FloatingElementConfigArray_DEFAULT : Clay__FloatingElementConfigArray_Add(&Clay_GetCurrentContext()->floatingElementConfigs, config); }
+Clay_CustomElementConfig* Clay__StoreCustomElementConfig(Clay_CustomElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__CustomElementConfigArray_DEFAULT : Clay__CustomElementConfigArray_Add(&Clay_GetCurrentContext()->customElementConfigs, config); }
+Clay_ScrollElementConfig* Clay__StoreScrollElementConfig(Clay_ScrollElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__ScrollElementConfigArray_DEFAULT : Clay__ScrollElementConfigArray_Add(&Clay_GetCurrentContext()->scrollElementConfigs, config); }
+Clay_BorderElementConfig* Clay__StoreBorderElementConfig(Clay_BorderElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__BorderElementConfigArray_DEFAULT : Clay__BorderElementConfigArray_Add(&Clay_GetCurrentContext()->borderElementConfigs, config); }
+Clay_SharedElementConfig* Clay__StoreSharedElementConfig(Clay_SharedElementConfig config) {  return Clay_GetCurrentContext()->booleanWarnings.maxElementsExceeded ? &Clay__SharedElementConfigArray_DEFAULT : Clay__SharedElementConfigArray_Add(&Clay_GetCurrentContext()->sharedElementConfigs, config); }
 
 Clay_ElementConfig Clay__AttachElementConfig(Clay_ElementConfigUnion config, Clay__ElementConfigType type)
 {
@@ -50,7 +50,7 @@ Clay_ElementConfigUnion Clay__FindElementConfigWithType(Clay_LayoutElement* elem
 {
 	for (uxx cIndex = 0; cIndex < element->elementConfigs.length; cIndex++)
 	{
-		Clay_ElementConfig* config = Clay__ElementConfigArray_GetSlice(&element->elementConfigs, cIndex);
+		Clay_ElementConfig* config = Clay__ElementConfigArraySlice_Get(&element->elementConfigs, cIndex);
 		if (config->type == type) { return config->config; }
 	}
 	return NEW_STRUCT(Clay_ElementConfigUnion) { NULL };
@@ -156,7 +156,7 @@ Clay__MeasuredWord* Clay__AddMeasuredWord(Clay__MeasuredWord word, Clay__Measure
 	Clay_Context* context = Clay_GetCurrentContext();
 	if (context->measuredWordsFreeList.length > 0)
 	{
-		i32 newItemIndex = i32Array_GetValue(&context->measuredWordsFreeList, context->measuredWordsFreeList.length - 1);
+		i32 newItemIndex = ArrayI32_GetValue(&context->measuredWordsFreeList, context->measuredWordsFreeList.length - 1);
 		context->measuredWordsFreeList.length--;
 		Clay__MeasuredWordArray_Set(&context->measuredWords, (uxx)newItemIndex, word);
 		previousWord->next = newItemIndex;
@@ -184,7 +184,7 @@ Clay__MeasureTextCacheItem* Clay__MeasureTextCached(Str8* text, Clay_TextElement
 				.userData = context->errorHandler.userData
 			});
 		}
-		return &Clay__MeasureTextCacheItem_DEFAULT;
+		return &Clay__MeasureTextCacheItemArray_DEFAULT;
 	}
 	#endif
 	u32 id = Clay__HashTextWithConfig(text, config);
@@ -207,13 +207,13 @@ Clay__MeasureTextCacheItem* Clay__MeasureTextCached(Str8* text, Clay_TextElement
 			while (nextWordIndex != -1)
 			{
 				Clay__MeasuredWord* measuredWord = Clay__MeasuredWordArray_Get(&context->measuredWords, (uxx)nextWordIndex);
-				i32Array_Add(&context->measuredWordsFreeList, (uxx)nextWordIndex);
+				ArrayI32_Add(&context->measuredWordsFreeList, (uxx)nextWordIndex);
 				nextWordIndex = measuredWord->next;
 			}
 			
 			i32 nextIndex = hashEntry->nextIndex;
 			Clay__MeasureTextCacheItemArray_Set(&context->measureTextHashMapInternal, elementIndex, NEW_STRUCT(Clay__MeasureTextCacheItem) { .measuredWordsStartIndex = -1 });
-			i32Array_Add(&context->measureTextHashMapInternalFreeList, elementIndex);
+			ArrayI32_Add(&context->measureTextHashMapInternalFreeList, elementIndex);
 			if (elementIndexPrevious == 0)
 			{
 				context->measureTextHashMap.items[hashBucket] = nextIndex;
@@ -237,7 +237,7 @@ Clay__MeasureTextCacheItem* Clay__MeasureTextCached(Str8* text, Clay_TextElement
 	Clay__MeasureTextCacheItem* measured = NULL;
 	if (context->measureTextHashMapInternalFreeList.length > 0)
 	{
-		newItemIndex = i32Array_GetValue(&context->measureTextHashMapInternalFreeList, context->measureTextHashMapInternalFreeList.length - 1);
+		newItemIndex = ArrayI32_GetValue(&context->measureTextHashMapInternalFreeList, context->measureTextHashMapInternalFreeList.length - 1);
 		context->measureTextHashMapInternalFreeList.length--;
 		Clay__MeasureTextCacheItemArray_Set(&context->measureTextHashMapInternal, (uxx)newItemIndex, newCacheItem);
 		measured = Clay__MeasureTextCacheItemArray_Get(&context->measureTextHashMapInternal, (uxx)newItemIndex);
@@ -255,7 +255,7 @@ Clay__MeasureTextCacheItem* Clay__MeasureTextCached(Str8* text, Clay_TextElement
 				});
 				context->booleanWarnings.maxTextMeasureCacheExceeded = true;
 			}
-			return &Clay__MeasureTextCacheItem_DEFAULT;
+			return &Clay__MeasureTextCacheItemArray_DEFAULT;
 		}
 		measured = Clay__MeasureTextCacheItemArray_Add(&context->measureTextHashMapInternal, newCacheItem);
 		newItemIndex = context->measureTextHashMapInternal.length - 1;
@@ -282,7 +282,7 @@ Clay__MeasureTextCacheItem* Clay__MeasureTextCached(Str8* text, Clay_TextElement
 				});
 				context->booleanWarnings.maxTextMeasureCacheExceeded = true;
 			}
-			return &Clay__MeasureTextCacheItem_DEFAULT;
+			return &Clay__MeasureTextCacheItemArray_DEFAULT;
 		}
 		char current = text->chars[end];
 		if (current == ' ' || current == '\n')
@@ -400,13 +400,13 @@ Clay_LayoutElementHashMapItem* Clay__GetHashMapItem(u32 id)
 		if (hashEntry->elementId.id == id) { return hashEntry; }
 		elementIndex = hashEntry->nextIndex;
 	}
-	return &Clay_LayoutElementHashMapItem_DEFAULT;
+	return &Clay__LayoutElementHashMapItemArray_DEFAULT;
 }
 
 Clay_ElementId Clay__GenerateIdForAnonymousElement(Clay_LayoutElement* openLayoutElement)
 {
 	Clay_Context* context = Clay_GetCurrentContext();
-	Clay_LayoutElement* parentElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2));
+	Clay_LayoutElement* parentElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2));
 	Clay_ElementId elementId = Clay__HashNumber(parentElement->childrenOrTextContent.children.length, parentElement->id);
 	openLayoutElement->id = elementId.id;
 	Clay__AddHashMapItem(elementId, openLayoutElement, 0);
@@ -418,7 +418,7 @@ bool Clay__ElementHasConfig(Clay_LayoutElement* layoutElement, Clay__ElementConf
 {
 	for (uxx cIndex = 0; cIndex < layoutElement->elementConfigs.length; cIndex++)
 	{
-		if (Clay__ElementConfigArray_GetSlice(&layoutElement->elementConfigs, cIndex)->type == type) { return true; }
+		if (Clay__ElementConfigArraySlice_Get(&layoutElement->elementConfigs, cIndex)->type == type) { return true; }
 	}
 	return false;
 }
@@ -427,7 +427,7 @@ void Clay__UpdateAspectRatioBox(Clay_LayoutElement* layoutElement)
 {
 	for (uxx cIndex = 0; cIndex < layoutElement->elementConfigs.length; cIndex++)
 	{
-		Clay_ElementConfig* config = Clay__ElementConfigArray_GetSlice(&layoutElement->elementConfigs, cIndex);
+		Clay_ElementConfig* config = Clay__ElementConfigArraySlice_Get(&layoutElement->elementConfigs, cIndex);
 		if (config->type == CLAY__ELEMENT_CONFIG_TYPE_IMAGE)
 		{
 			Clay_ImageElementConfig* imageConfig = config->config.imageElementConfig;
@@ -455,7 +455,7 @@ CLAY_DECOR void Clay__CloseElement(void) {
 	bool elementHasScrollVertical = false;
 	for (uxx cIndex = 0; cIndex < openLayoutElement->elementConfigs.length; cIndex++)
 	{
-		Clay_ElementConfig* config = Clay__ElementConfigArray_GetSlice(&openLayoutElement->elementConfigs, cIndex);
+		Clay_ElementConfig* config = Clay__ElementConfigArraySlice_Get(&openLayoutElement->elementConfigs, cIndex);
 		if (config->type == CLAY__ELEMENT_CONFIG_TYPE_SCROLL)
 		{
 			elementHasScrollHorizontal = config->config.scrollElementConfig->horizontal;
@@ -472,7 +472,7 @@ CLAY_DECOR void Clay__CloseElement(void) {
 		openLayoutElement->dimensions.width = (r32)(layoutConfig->padding.left + layoutConfig->padding.right);
 		for (uxx i = 0; i < openLayoutElement->childrenOrTextContent.children.length; i++)
 		{
-			i32 childIndex = i32Array_GetValue(&context->layoutElementChildrenBuffer, context->layoutElementChildrenBuffer.length - openLayoutElement->childrenOrTextContent.children.length + i);
+			i32 childIndex = ArrayI32_GetValue(&context->layoutElementChildrenBuffer, context->layoutElementChildrenBuffer.length - openLayoutElement->childrenOrTextContent.children.length + i);
 			Clay_LayoutElement* child = Clay_LayoutElementArray_Get(&context->layoutElements, (uxx)childIndex);
 			openLayoutElement->dimensions.width += child->dimensions.width;
 			openLayoutElement->dimensions.height = MaxR32(openLayoutElement->dimensions.height, child->dimensions.height + layoutConfig->padding.top + layoutConfig->padding.bottom);
@@ -485,7 +485,7 @@ CLAY_DECOR void Clay__CloseElement(void) {
 			{
 				openLayoutElement->minDimensions.height = MaxR32(openLayoutElement->minDimensions.height, child->minDimensions.height + layoutConfig->padding.top + layoutConfig->padding.bottom);
 			}
-			i32Array_Add(&context->layoutElementChildren, childIndex);
+			ArrayI32_Add(&context->layoutElementChildren, childIndex);
 		}
 		r32 childGap = (r32)(MaxU16(openLayoutElement->childrenOrTextContent.children.length - 1, 0) * layoutConfig->childGap);
 		openLayoutElement->dimensions.width += childGap; // TODO this is technically a bug with childgap and scroll containers
@@ -496,7 +496,7 @@ CLAY_DECOR void Clay__CloseElement(void) {
 		openLayoutElement->dimensions.height = (r32)(layoutConfig->padding.top + layoutConfig->padding.bottom);
 		for (uxx i = 0; i < openLayoutElement->childrenOrTextContent.children.length; i++)
 		{
-			i32 childIndex = i32Array_GetValue(&context->layoutElementChildrenBuffer, context->layoutElementChildrenBuffer.length - openLayoutElement->childrenOrTextContent.children.length + i);
+			i32 childIndex = ArrayI32_GetValue(&context->layoutElementChildrenBuffer, context->layoutElementChildrenBuffer.length - openLayoutElement->childrenOrTextContent.children.length + i);
 			Clay_LayoutElement* child = Clay_LayoutElementArray_Get(&context->layoutElements, (uxx)childIndex);
 			openLayoutElement->dimensions.height += child->dimensions.height;
 			openLayoutElement->dimensions.width = MaxR32(openLayoutElement->dimensions.width, child->dimensions.width + layoutConfig->padding.left + layoutConfig->padding.right);
@@ -509,7 +509,7 @@ CLAY_DECOR void Clay__CloseElement(void) {
 			{
 				openLayoutElement->minDimensions.width = MaxR32(openLayoutElement->minDimensions.width, child->minDimensions.width + layoutConfig->padding.left + layoutConfig->padding.right);
 			}
-			i32Array_Add(&context->layoutElementChildren, childIndex);
+			ArrayI32_Add(&context->layoutElementChildren, childIndex);
 		}
 		r32 childGap = (r32)(MaxU16(openLayoutElement->childrenOrTextContent.children.length - 1, 0) * layoutConfig->childGap);
 		openLayoutElement->dimensions.height += childGap; // TODO this is technically a bug with childgap and scroll containers
@@ -553,13 +553,13 @@ CLAY_DECOR void Clay__CloseElement(void) {
 	bool elementIsFloating = Clay__ElementHasConfig(openLayoutElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING);
 	
 	// Close the currently open element
-	i32 closingElementIndex = i32Array_RemoveSwapback(&context->openLayoutElementStack, (int)context->openLayoutElementStack.length - 1);
+	i32 closingElementIndex = ArrayI32_RemoveSwapback(&context->openLayoutElementStack, (int)context->openLayoutElementStack.length - 1);
 	openLayoutElement = Clay__GetOpenLayoutElement();
 	
 	if (!elementIsFloating && context->openLayoutElementStack.length > 1)
 	{
 		openLayoutElement->childrenOrTextContent.children.length++;
-		i32Array_Add(&context->layoutElementChildrenBuffer, closingElementIndex);
+		ArrayI32_Add(&context->layoutElementChildrenBuffer, closingElementIndex);
 	}
 }
 
@@ -636,14 +636,14 @@ CLAY_DECOR void Clay__OpenElement(void)
 	}
 	Clay_LayoutElement layoutElement = ZEROED;
 	Clay_LayoutElementArray_Add(&context->layoutElements, layoutElement);
-	i32Array_Add(&context->openLayoutElementStack, context->layoutElements.length - 1);
+	ArrayI32_Add(&context->openLayoutElementStack, context->layoutElements.length - 1);
 	if (context->openClipElementStack.length > 0)
 	{
-		i32Array_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, i32Array_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1));
+		ArrayI32_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, ArrayI32_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1));
 	}
 	else
 	{
-		i32Array_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, 0);
+		ArrayI32_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, 0);
 	}
 }
 
@@ -661,14 +661,14 @@ CLAY_DECOR void Clay__OpenTextElement(Str8 text, Clay_TextElementConfig* textCon
 	Clay_LayoutElement* textElement = Clay_LayoutElementArray_Add(&context->layoutElements, layoutElement);
 	if (context->openClipElementStack.length > 0)
 	{
-		i32Array_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, i32Array_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1));
+		ArrayI32_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, ArrayI32_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1));
 	}
 	else
 	{
-		i32Array_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, 0);
+		ArrayI32_Set(&context->layoutElementClipElementIds, context->layoutElements.length - 1, 0);
 	}
 	
-	i32Array_Add(&context->layoutElementChildrenBuffer, context->layoutElements.length - 1);
+	ArrayI32_Add(&context->layoutElementChildrenBuffer, context->layoutElements.length - 1);
 	Clay__MeasureTextCacheItem* textMeasured = Clay__MeasureTextCached(&text, textConfig);
 	Clay_ElementId elementId = Clay__HashNumber(parentElement->childrenOrTextContent.children.length, parentElement->id);
 	textElement->id = elementId.id;
@@ -694,7 +694,7 @@ Clay_ElementId Clay__AttachId(Clay_ElementId elementId)
 	Clay_Context* context = Clay_GetCurrentContext();
 	if (context->booleanWarnings.maxElementsExceeded)
 	{
-		return Clay_ElementId_DEFAULT;
+		return Clay__ElementIdArray_DEFAULT;
 	}
 	Clay_LayoutElement* openLayoutElement = Clay__GetOpenLayoutElement();
 	u32 idAlias = openLayoutElement->id;
@@ -757,13 +757,13 @@ CLAY_DECOR void Clay__ConfigureOpenElement(const Clay_ElementDeclaration declara
 	if (!Clay__MemCmp((char*)(&declaration.image.imageData), (char*)(&zeroImageDataType), sizeof(CLAY_IMAGEDATA_TYPE)))
 	{
 		Clay__AttachElementConfig(NEW_STRUCT(Clay_ElementConfigUnion) { .imageElementConfig = Clay__StoreImageElementConfig(declaration.image) }, CLAY__ELEMENT_CONFIG_TYPE_IMAGE);
-		i32Array_Add(&context->imageElementPointers, context->layoutElements.length - 1);
+		ArrayI32_Add(&context->imageElementPointers, context->layoutElements.length - 1);
 	}
 	if (declaration.floating.attachTo != CLAY_ATTACH_TO_NONE)
 	{
 		Clay_FloatingElementConfig floatingConfig = declaration.floating;
 		// This looks dodgy but because of the auto generated root element the depth of the tree will always be at least 2 here
-		Clay_LayoutElement* hierarchicalParent = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2));
+		Clay_LayoutElement* hierarchicalParent = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 2));
 		if (hierarchicalParent)
 		{
 			u32 clipElementId = 0;
@@ -773,7 +773,7 @@ CLAY_DECOR void Clay__ConfigureOpenElement(const Clay_ElementDeclaration declara
 				floatingConfig.parentId = hierarchicalParent->id;
 				if (context->openClipElementStack.length > 0)
 				{
-					clipElementId = i32Array_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1);
+					clipElementId = ArrayI32_GetValue(&context->openClipElementStack, (int)context->openClipElementStack.length - 1);
 				}
 			}
 			else if (declaration.floating.attachTo == CLAY_ATTACH_TO_ELEMENT_WITH_ID)
@@ -789,7 +789,7 @@ CLAY_DECOR void Clay__ConfigureOpenElement(const Clay_ElementDeclaration declara
 				}
 				else
 				{
-					clipElementId = i32Array_GetValue(&context->layoutElementClipElementIds, parentItem->layoutElement - context->layoutElements.items);
+					clipElementId = ArrayI32_GetValue(&context->layoutElementClipElementIds, parentItem->layoutElement - context->layoutElements.items);
 				}
 			}
 			else if (declaration.floating.attachTo == CLAY_ATTACH_TO_ROOT)
@@ -801,7 +801,7 @@ CLAY_DECOR void Clay__ConfigureOpenElement(const Clay_ElementDeclaration declara
 				openLayoutElementId = Clay__HashString(CLAY_STRING("Clay__FloatingContainer"), context->layoutElementTreeRoots.length, 0);
 			}
 			Clay__LayoutElementTreeRootArray_Add(&context->layoutElementTreeRoots, NEW_STRUCT(Clay__LayoutElementTreeRoot) {
-				.layoutElementIndex = i32Array_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 1),
+				.layoutElementIndex = ArrayI32_GetValue(&context->openLayoutElementStack, context->openLayoutElementStack.length - 1),
 				.parentId = floatingConfig.parentId,
 				.clipElementId = clipElementId,
 				.zIndex = floatingConfig.zIndex,
@@ -826,7 +826,7 @@ CLAY_DECOR void Clay__ConfigureOpenElement(const Clay_ElementDeclaration declara
 	if (declaration.scroll.horizontal | declaration.scroll.vertical)
 	{
 		Clay__AttachElementConfig(NEW_STRUCT(Clay_ElementConfigUnion) { .scrollElementConfig = Clay__StoreScrollElementConfig(declaration.scroll) }, CLAY__ELEMENT_CONFIG_TYPE_SCROLL);
-		i32Array_Add(&context->openClipElementStack, (int)openLayoutElement->id);
+		ArrayI32_Add(&context->openClipElementStack, (int)openLayoutElement->id);
 		// Retrieve or create cached data to track scroll position across frames
 		Clay__ScrollContainerDataInternal* scrollOffset = nullptr;
 		for (uxx cIndex = 0; cIndex < context->scrollContainerDatas.length; cIndex++)
@@ -867,7 +867,7 @@ void Clay__InitializeEphemeralMemory(Clay_Context* context)
 	i32 maxElementCount = context->maxElementCount;
 	// Ephemeral Memory - reset every frame
 	
-	context->layoutElementChildrenBuffer = i32Array_Init(maxElementCount, context->internalArena);
+	context->layoutElementChildrenBuffer = ArrayI32_Init(maxElementCount, context->internalArena);
 	context->layoutElements = Clay_LayoutElementArray_Init(maxElementCount, context->internalArena);
 	context->warnings = Clay__WarningArray_Init(100, context->internalArena);
 	
@@ -885,22 +885,22 @@ void Clay__InitializeEphemeralMemory(Clay_Context* context)
 	context->wrappedTextLines = Clay__WrappedTextLineArray_Init(maxElementCount, context->internalArena);
 	context->layoutElementTreeNodeArray1 = Clay__LayoutElementTreeNodeArray_Init(maxElementCount, context->internalArena);
 	context->layoutElementTreeRoots = Clay__LayoutElementTreeRootArray_Init(maxElementCount, context->internalArena);
-	context->layoutElementChildren = i32Array_Init(maxElementCount, context->internalArena);
-	context->openLayoutElementStack = i32Array_Init(maxElementCount, context->internalArena);
+	context->layoutElementChildren = ArrayI32_Init(maxElementCount, context->internalArena);
+	context->openLayoutElementStack = ArrayI32_Init(maxElementCount, context->internalArena);
 	context->textElementData = Clay__TextElementDataArray_Init(maxElementCount, context->internalArena);
-	context->imageElementPointers = i32Array_Init(maxElementCount, context->internalArena);
+	context->imageElementPointers = ArrayI32_Init(maxElementCount, context->internalArena);
 	context->renderCommands = Clay_RenderCommandArray_Init(maxElementCount, context->internalArena);
-	context->treeNodeVisited = boolArray_Init(maxElementCount, context->internalArena);
+	context->treeNodeVisited = ArrayBool_Init(maxElementCount, context->internalArena);
 	context->treeNodeVisited.length = context->treeNodeVisited.allocLength; // This array is accessed directly rather than behaving as a list
-	context->openClipElementStack = i32Array_Init(maxElementCount, context->internalArena);
-	context->reusableElementIndexBuffer = i32Array_Init(maxElementCount, context->internalArena);
-	context->layoutElementClipElementIds = i32Array_Init(maxElementCount, context->internalArena);
-	context->dynamicStringData = charArray_Init(maxElementCount, context->internalArena);
+	context->openClipElementStack = ArrayI32_Init(maxElementCount, context->internalArena);
+	context->reusableElementIndexBuffer = ArrayI32_Init(maxElementCount, context->internalArena);
+	context->layoutElementClipElementIds = ArrayI32_Init(maxElementCount, context->internalArena);
+	context->dynamicStringData = ArrayChar_Init(maxElementCount, context->internalArena);
 }
 
 void Clay__FreeEphemeralMemory(Clay_Context* context)
 {
-	i32Array_Free(&context->layoutElementChildrenBuffer, context->internalArena);
+	ArrayI32_Free(&context->layoutElementChildrenBuffer, context->internalArena);
 	Clay_LayoutElementArray_Free(&context->layoutElements, context->internalArena);
 	Clay__WarningArray_Free(&context->warnings, context->internalArena);
 	
@@ -918,16 +918,16 @@ void Clay__FreeEphemeralMemory(Clay_Context* context)
 	Clay__WrappedTextLineArray_Free(&context->wrappedTextLines, context->internalArena);
 	Clay__LayoutElementTreeNodeArray_Free(&context->layoutElementTreeNodeArray1, context->internalArena);
 	Clay__LayoutElementTreeRootArray_Free(&context->layoutElementTreeRoots, context->internalArena);
-	i32Array_Free(&context->layoutElementChildren, context->internalArena);
-	i32Array_Free(&context->openLayoutElementStack, context->internalArena);
+	ArrayI32_Free(&context->layoutElementChildren, context->internalArena);
+	ArrayI32_Free(&context->openLayoutElementStack, context->internalArena);
 	Clay__TextElementDataArray_Free(&context->textElementData, context->internalArena);
-	i32Array_Free(&context->imageElementPointers, context->internalArena);
+	ArrayI32_Free(&context->imageElementPointers, context->internalArena);
 	Clay_RenderCommandArray_Free(&context->renderCommands, context->internalArena);
-	boolArray_Free(&context->treeNodeVisited, context->internalArena);
-	i32Array_Free(&context->openClipElementStack, context->internalArena);
-	i32Array_Free(&context->reusableElementIndexBuffer, context->internalArena);
-	i32Array_Free(&context->layoutElementClipElementIds, context->internalArena);
-	charArray_Free(&context->dynamicStringData, context->internalArena);
+	ArrayBool_Free(&context->treeNodeVisited, context->internalArena);
+	ArrayI32_Free(&context->openClipElementStack, context->internalArena);
+	ArrayI32_Free(&context->reusableElementIndexBuffer, context->internalArena);
+	ArrayI32_Free(&context->layoutElementClipElementIds, context->internalArena);
+	ArrayChar_Free(&context->dynamicStringData, context->internalArena);
 }
 
 void Clay__InitializePersistentMemory(Clay_Context* context)
@@ -938,20 +938,20 @@ void Clay__InitializePersistentMemory(Clay_Context* context)
 	
 	context->scrollContainerDatas = Clay__ScrollContainerDataInternalArray_Init(10, context->internalArena);
 	context->layoutElementsHashMapInternal = Clay__LayoutElementHashMapItemArray_Init(maxElementCount, context->internalArena);
-	context->layoutElementsHashMap = i32Array_Init(maxElementCount, context->internalArena);
+	context->layoutElementsHashMap = ArrayI32_Init(maxElementCount, context->internalArena);
 	context->measureTextHashMapInternal = Clay__MeasureTextCacheItemArray_Init(maxElementCount, context->internalArena);
-	context->measureTextHashMapInternalFreeList = i32Array_Init(maxElementCount, context->internalArena);
-	context->measuredWordsFreeList = i32Array_Init(maxMeasureTextCacheWordCount, context->internalArena);
-	context->measureTextHashMap = i32Array_Init(maxElementCount, context->internalArena);
+	context->measureTextHashMapInternalFreeList = ArrayI32_Init(maxElementCount, context->internalArena);
+	context->measuredWordsFreeList = ArrayI32_Init(maxMeasureTextCacheWordCount, context->internalArena);
+	context->measureTextHashMap = ArrayI32_Init(maxElementCount, context->internalArena);
 	context->measuredWords = Clay__MeasuredWordArray_Init(maxMeasureTextCacheWordCount, context->internalArena);
 	context->pointerOverIds = Clay__ElementIdArray_Init(maxElementCount, context->internalArena);
 	context->debugElementData = Clay__DebugElementDataArray_Init(maxElementCount, context->internalArena);
 }
 
-void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, i32Array resizableContainerBuffer)
+void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, ArrayI32 resizableContainerBuffer)
 {
 	Clay_Context* context = Clay_GetCurrentContext();
-	i32Array largestContainers = context->openClipElementStack;
+	ArrayI32 largestContainers = context->openClipElementStack;
 	
 	while (totalSizeToDistribute > 0.1)
 	{
@@ -960,18 +960,18 @@ void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, i32A
 		r32 targetSize = 0;
 		for (uxx cIndex = 0; cIndex < resizableContainerBuffer.length; ++cIndex)
 		{
-			Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&resizableContainerBuffer, cIndex));
+			Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&resizableContainerBuffer, cIndex));
 			r32 childSize = xAxis ? childElement->dimensions.width : childElement->dimensions.height;
 			if ((childSize - largestSize) < 0.1 && (childSize - largestSize) > -0.1)
 			{
-				i32Array_Add(&largestContainers, i32Array_GetValue(&resizableContainerBuffer, cIndex));
+				ArrayI32_Add(&largestContainers, ArrayI32_GetValue(&resizableContainerBuffer, cIndex));
 			}
 			else if (childSize > largestSize)
 			{
 				targetSize = largestSize;
 				largestSize = childSize;
 				largestContainers.length = 0;
-				i32Array_Add(&largestContainers, i32Array_GetValue(&resizableContainerBuffer, cIndex));
+				ArrayI32_Add(&largestContainers, ArrayI32_GetValue(&resizableContainerBuffer, cIndex));
 			}
 			else if (childSize > targetSize)
 			{
@@ -985,7 +985,7 @@ void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, i32A
 		
 		for (uxx childOffset = 0; childOffset < largestContainers.length; childOffset++)
 		{
-			i32 childIndex = i32Array_GetValue(&largestContainers, childOffset);
+			i32 childIndex = ArrayI32_GetValue(&largestContainers, childOffset);
 			Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, childIndex);
 			r32* childSize = xAxis ? &childElement->dimensions.width : &childElement->dimensions.height;
 			r32 childMinSize = xAxis ? childElement->minDimensions.width : childElement->minDimensions.height;
@@ -996,9 +996,9 @@ void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, i32A
 			{
 				for (uxx cIndex = 0; cIndex < resizableContainerBuffer.length; cIndex++)
 				{
-					if (i32Array_GetValue(&resizableContainerBuffer, cIndex) == childIndex)
+					if (ArrayI32_GetValue(&resizableContainerBuffer, cIndex) == childIndex)
 					{
-						i32Array_RemoveSwapback(&resizableContainerBuffer, cIndex);
+						ArrayI32_RemoveSwapback(&resizableContainerBuffer, cIndex);
 						break;
 					}
 				}
@@ -1010,21 +1010,21 @@ void Clay__CompressChildrenAlongAxis(bool xAxis, r32 totalSizeToDistribute, i32A
 void Clay__SizeContainersAlongAxis(bool xAxis)
 {
 	Clay_Context* context = Clay_GetCurrentContext();
-	i32Array bfsBuffer = context->layoutElementChildrenBuffer;
-	i32Array resizableContainerBuffer = context->openLayoutElementStack;
+	ArrayI32 bfsBuffer = context->layoutElementChildrenBuffer;
+	ArrayI32 resizableContainerBuffer = context->openLayoutElementStack;
 	for (uxx rootIndex = 0; rootIndex < context->layoutElementTreeRoots.length; ++rootIndex)
 	{
 		bfsBuffer.length = 0;
 		Clay__LayoutElementTreeRoot* root = Clay__LayoutElementTreeRootArray_Get(&context->layoutElementTreeRoots, rootIndex);
 		Clay_LayoutElement* rootElement = Clay_LayoutElementArray_Get(&context->layoutElements, (int)root->layoutElementIndex);
-		i32Array_Add(&bfsBuffer, (i32)root->layoutElementIndex);
+		ArrayI32_Add(&bfsBuffer, (i32)root->layoutElementIndex);
 		
 		// Size floating containers to their parents
 		if (Clay__ElementHasConfig(rootElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING))
 		{
 			Clay_FloatingElementConfig* floatingElementConfig = Clay__FindElementConfigWithType(rootElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING).floatingElementConfig;
 			Clay_LayoutElementHashMapItem* parentItem = Clay__GetHashMapItem(floatingElementConfig->parentId);
-			if (parentItem && parentItem != &Clay_LayoutElementHashMapItem_DEFAULT)
+			if (parentItem && parentItem != &Clay__LayoutElementHashMapItemArray_DEFAULT)
 			{
 				Clay_LayoutElement* parentLayoutElement = parentItem->layoutElement;
 				if (rootElement->layoutConfig->sizing.width.type == CLAY__SIZING_TYPE_GROW)
@@ -1043,7 +1043,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 		
 		for (uxx cIndex = 0; cIndex < bfsBuffer.length; ++cIndex)
 		{
-			i32 parentIndex = i32Array_GetValue(&bfsBuffer, cIndex);
+			i32 parentIndex = ArrayI32_GetValue(&bfsBuffer, cIndex);
 			Clay_LayoutElement* parent = Clay_LayoutElementArray_Get(&context->layoutElements, parentIndex);
 			Clay_LayoutConfig* parentStyleConfig = parent->layoutConfig;
 			i32 growContainerCount = 0;
@@ -1063,7 +1063,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 				
 				if (!Clay__ElementHasConfig(childElement, CLAY__ELEMENT_CONFIG_TYPE_TEXT) && childElement->childrenOrTextContent.children.length > 0)
 				{
-					i32Array_Add(&bfsBuffer, childElementIndex);
+					ArrayI32_Add(&bfsBuffer, childElementIndex);
 				}
 				
 				if (childSizing.type != CLAY__SIZING_TYPE_PERCENT
@@ -1073,7 +1073,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 						(Clay__FindElementConfigWithType(childElement, CLAY__ELEMENT_CONFIG_TYPE_TEXT).textElementConfig->textAlignment == CLAY_TEXT_ALIGN_SHRINK)) // todo too many loops
 					&& (xAxis || !Clay__ElementHasConfig(childElement, CLAY__ELEMENT_CONFIG_TYPE_IMAGE)))
 				{
-					i32Array_Add(&resizableContainerBuffer, childElementIndex);
+					ArrayI32_Add(&resizableContainerBuffer, childElementIndex);
 				}
 				
 				if (sizingAlongAxis)
@@ -1132,7 +1132,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 					r32 targetSize = (sizeToDistribute + growContainerContentSize) / (r32)growContainerCount;
 					for (ixx childOffset = 0; (uxx)childOffset < resizableContainerBuffer.length; childOffset++)
 					{
-						Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&resizableContainerBuffer, (uxx)childOffset));
+						Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&resizableContainerBuffer, (uxx)childOffset));
 						Clay_SizingAxis childSizing = xAxis ? childElement->layoutConfig->sizing.width : childElement->layoutConfig->sizing.height;
 						if (childSizing.type == CLAY__SIZING_TYPE_GROW)
 						{
@@ -1141,7 +1141,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 							if (targetSize < *minSize)
 							{
 								growContainerContentSize -= *minSize;
-								i32Array_RemoveSwapback(&resizableContainerBuffer, (uxx)childOffset);
+								ArrayI32_RemoveSwapback(&resizableContainerBuffer, (uxx)childOffset);
 								growContainerCount--;
 								targetSize = (sizeToDistribute + growContainerContentSize) / (r32)growContainerCount;
 								childOffset = -1;
@@ -1157,7 +1157,7 @@ void Clay__SizeContainersAlongAxis(bool xAxis)
 			{
 				for (uxx childOffset = 0; childOffset < resizableContainerBuffer.length; childOffset++)
 				{
-					Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&resizableContainerBuffer, childOffset));
+					Clay_LayoutElement* childElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&resizableContainerBuffer, childOffset));
 					Clay_SizingAxis childSizing = xAxis ? childElement->layoutConfig->sizing.width : childElement->layoutConfig->sizing.height;
 					r32* childSize = xAxis ? &childElement->dimensions.width : &childElement->dimensions.height;
 					
@@ -1318,7 +1318,7 @@ void Clay__CalculateFinalLayout(void)
 	// Scale vertical image heights according to aspect ratio
 	for (uxx pIndex = 0; pIndex < context->imageElementPointers.length; ++pIndex)
 	{
-		Clay_LayoutElement* imageElement = Clay_LayoutElementArray_Get(&context->layoutElements, i32Array_GetValue(&context->imageElementPointers, pIndex));
+		Clay_LayoutElement* imageElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&context->imageElementPointers, pIndex));
 		Clay_ImageElementConfig* config = Clay__FindElementConfigWithType(imageElement, CLAY__ELEMENT_CONFIG_TYPE_IMAGE).imageElementConfig;
 		imageElement->dimensions.height = (config->sourceDimensions.height / MaxR32(config->sourceDimensions.width, 1)) * imageElement->dimensions.width;
 	}
@@ -1575,8 +1575,8 @@ void Clay__CalculateFinalLayout(void)
 					{
 						uxx current = sortedConfigIndexes[sIndex];
 						uxx next = sortedConfigIndexes[sIndex + 1];
-						Clay__ElementConfigType currentType = Clay__ElementConfigArray_GetSlice(&currentElement->elementConfigs, current)->type;
-						Clay__ElementConfigType nextType = Clay__ElementConfigArray_GetSlice(&currentElement->elementConfigs, next)->type;
+						Clay__ElementConfigType currentType = Clay__ElementConfigArraySlice_Get(&currentElement->elementConfigs, current)->type;
+						Clay__ElementConfigType nextType = Clay__ElementConfigArraySlice_Get(&currentElement->elementConfigs, next)->type;
 						if (nextType == CLAY__ELEMENT_CONFIG_TYPE_SCROLL || currentType == CLAY__ELEMENT_CONFIG_TYPE_BORDER)
 						{
 							sortedConfigIndexes[sIndex] = next;
@@ -1593,11 +1593,11 @@ void Clay__CalculateFinalLayout(void)
 				else if (!sharedConfig)
 				{
 					emitRectangle = false;
-					sharedConfig = &Clay_SharedElementConfig_DEFAULT;
+					sharedConfig = &Clay__SharedElementConfigArray_DEFAULT;
 				}
 				for (uxx elementConfigIndex = 0; elementConfigIndex < currentElement->elementConfigs.length; ++elementConfigIndex)
 				{
-					Clay_ElementConfig* elementConfig = Clay__ElementConfigArray_GetSlice(&currentElement->elementConfigs, sortedConfigIndexes[elementConfigIndex]);
+					Clay_ElementConfig* elementConfig = Clay__ElementConfigArraySlice_Get(&currentElement->elementConfigs, sortedConfigIndexes[elementConfigIndex]);
 					Clay_RenderCommand renderCommand = {
 						.boundingBox = currentElementBoundingBox,
 						.userData = sharedConfig->userData,
@@ -1654,7 +1654,7 @@ void Clay__CalculateFinalLayout(void)
 							r32 yPosition = lineHeightOffset;
 							for (uxx lineIndex = 0; lineIndex < currentElement->childrenOrTextContent.textElementData->wrappedLines.length; ++lineIndex)
 							{
-								Clay__WrappedTextLine* wrappedLine = Clay__WrappedTextLineArray_GetSlice(&currentElement->childrenOrTextContent.textElementData->wrappedLines, lineIndex);
+								Clay__WrappedTextLine* wrappedLine = Clay__WrappedTextLineArraySlice_Get(&currentElement->childrenOrTextContent.textElementData->wrappedLines, lineIndex);
 								if (wrappedLine->line.length == 0)
 								{
 									yPosition += finalLineHeight;
@@ -1818,7 +1818,7 @@ void Clay__CalculateFinalLayout(void)
 					// Culling - Don't bother to generate render commands for rectangles entirely outside the screen - this won't stop their children from being rendered if they overflow
 					if (!Clay__ElementIsOffscreen(&currentElementBoundingBox))
 					{
-						Clay_SharedElementConfig* sharedConfig = Clay__ElementHasConfig(currentElement, CLAY__ELEMENT_CONFIG_TYPE_SHARED) ? Clay__FindElementConfigWithType(currentElement, CLAY__ELEMENT_CONFIG_TYPE_SHARED).sharedElementConfig : &Clay_SharedElementConfig_DEFAULT;
+						Clay_SharedElementConfig* sharedConfig = Clay__ElementHasConfig(currentElement, CLAY__ELEMENT_CONFIG_TYPE_SHARED) ? Clay__FindElementConfigWithType(currentElement, CLAY__ELEMENT_CONFIG_TYPE_SHARED).sharedElementConfig : &Clay__SharedElementConfigArray_DEFAULT;
 						Clay_BorderElementConfig* borderConfig = Clay__FindElementConfigWithType(currentElement, CLAY__ELEMENT_CONFIG_TYPE_BORDER).borderElementConfig;
 						Clay_RenderCommand renderCommand = {
 								.boundingBox = currentElementBoundingBox,
