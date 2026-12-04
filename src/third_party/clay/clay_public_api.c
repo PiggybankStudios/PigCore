@@ -49,8 +49,8 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 	for (i32 rootIndex = context->layoutElementTreeRoots.length - 1; rootIndex >= 0; --rootIndex)
 	{
 		dfsBuffer.length = 0;
-		Clay__LayoutElementTreeRoot* root = Clay__LayoutElementTreeRootArray_Get(&context->layoutElementTreeRoots, rootIndex);
-		ArrayI32_Add(&dfsBuffer, (i32)root->layoutElementIndex);
+		Clay__LayoutElementTreeRoot* root = Get_Clay__LayoutElementTreeRootArray(&context->layoutElementTreeRoots, rootIndex);
+		AddValue_ArrayI32(&dfsBuffer, (i32)root->layoutElementIndex);
 		context->treeNodeVisited.items[0] = false;
 		bool found = false;
 		while (dfsBuffer.length > 0)
@@ -61,7 +61,7 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 				continue;
 			}
 			context->treeNodeVisited.items[dfsBuffer.length - 1] = true;
-			Clay_LayoutElement* currentElement = Clay_LayoutElementArray_Get(&context->layoutElements, ArrayI32_GetValue(&dfsBuffer, (int)dfsBuffer.length - 1));
+			Clay_LayoutElement* currentElement = Get_Clay_LayoutElementArray(&context->layoutElements, GetValue_ArrayI32(&dfsBuffer, (int)dfsBuffer.length - 1));
 			Clay_LayoutElementHashMapItem* mapItem = Clay__GetHashMapItem(currentElement->id); // TODO think of a way around this, maybe the fact that it's essentially a binary tree limits the cost, but the worst case is not great
 			rec elementBox = mapItem->boundingBox;
 			elementBox.x -= root->pointerOffset.x;
@@ -74,12 +74,12 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 					{
 						mapItem->onHoverFunction(mapItem->elementId, context->pointerInfo, mapItem->hoverFunctionUserData);
 					}
-					Clay__ElementIdArray_Add(&context->pointerOverIds, mapItem->elementId);
+					AddValue_Clay__ElementIdArray(&context->pointerOverIds, mapItem->elementId);
 					found = true;
 					
 					if (mapItem->idAlias != 0)
 					{
-						Clay__ElementIdArray_Add(&context->pointerOverIds, NEW_STRUCT(Clay_ElementId) { .id = mapItem->idAlias });
+						AddValue_Clay__ElementIdArray(&context->pointerOverIds, NEW_STRUCT(Clay_ElementId) { .id = mapItem->idAlias });
 					}
 				}
 				if (Clay__ElementHasConfig(currentElement, CLAY__ELEMENT_CONFIG_TYPE_TEXT))
@@ -89,7 +89,7 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 				}
 				for (i32 i = currentElement->childrenOrTextContent.children.length - 1; i >= 0; --i)
 				{
-					ArrayI32_Add(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
+					AddValue_ArrayI32(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
 					context->treeNodeVisited.items[dfsBuffer.length - 1] = false; // TODO needs to be ranged checked
 				}
 			}
@@ -99,7 +99,7 @@ CLAY_DECOR void Clay_SetPointerState(v2 position, bool isPointerDown)
 			}
 		}
 		
-		Clay_LayoutElement* rootElement = Clay_LayoutElementArray_Get(&context->layoutElements, root->layoutElementIndex);
+		Clay_LayoutElement* rootElement = Get_Clay_LayoutElementArray(&context->layoutElements, root->layoutElementIndex);
 		if (found && Clay__ElementHasConfig(rootElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING) &&
 			Clay__FindElementConfigWithType(rootElement, CLAY__ELEMENT_CONFIG_TYPE_FLOATING).floatingElementConfig->pointerCaptureMode == CLAY_POINTER_CAPTURE_MODE_CAPTURE)
 		{
@@ -184,10 +184,10 @@ CLAY_DECOR bool Clay_UpdateScrollContainers(bool enableDragScrolling, v2 scrollD
 	Clay__ScrollContainerDataInternal* highestPriorityScrollData = nullptr;
 	for (uxx sIndex = 0; sIndex < context->scrollContainerDatas.length; sIndex++)
 	{
-		Clay__ScrollContainerDataInternal* scrollData = Clay__ScrollContainerDataInternalArray_Get(&context->scrollContainerDatas, sIndex);
+		Clay__ScrollContainerDataInternal* scrollData = Get_Clay__ScrollContainerDataInternalArray(&context->scrollContainerDatas, sIndex);
 		if (!scrollData->openThisFrame)
 		{
-			Clay__ScrollContainerDataInternalArray_RemoveSwapback(&context->scrollContainerDatas, sIndex);
+			RemoveItemSwap_Clay__ScrollContainerDataInternalArray(&context->scrollContainerDatas, sIndex);
 			continue;
 		}
 		scrollData->openThisFrame = false;
@@ -195,7 +195,7 @@ CLAY_DECOR bool Clay_UpdateScrollContainers(bool enableDragScrolling, v2 scrollD
 		// Element isn't rendered this frame but scroll offset has been retained
 		if (!hashMapItem)
 		{
-			Clay__ScrollContainerDataInternalArray_RemoveSwapback(&context->scrollContainerDatas, sIndex);
+			RemoveItemSwap_Clay__ScrollContainerDataInternalArray(&context->scrollContainerDatas, sIndex);
 			continue;
 		}
 		
@@ -267,7 +267,7 @@ CLAY_DECOR bool Clay_UpdateScrollContainers(bool enableDragScrolling, v2 scrollD
 		
 		for (uxx pIndex = 0; pIndex < context->pointerOverIds.length; ++pIndex) // TODO n & m are small here but this being n*m gives me the creeps
 		{
-			if (scrollData->layoutElement->id == Clay__ElementIdArray_Get(&context->pointerOverIds, pIndex)->id)
+			if (scrollData->layoutElement->id == Get_Clay__ElementIdArray(&context->pointerOverIds, pIndex)->id)
 			{
 				highestPriorityElementIndex = pIndex;
 				highestPriorityScrollData = scrollData;
@@ -368,8 +368,8 @@ CLAY_DECOR void Clay_BeginLayout(void)
 		.id = CLAY_ID("Clay__RootContainer"),
 		.layout = { .sizing = {CLAY_SIZING_FIXED((rootDimensions.width)), CLAY_SIZING_FIXED(rootDimensions.height)} }
 	});
-	ArrayI32_Add(&context->openLayoutElementStack, 0);
-	Clay__LayoutElementTreeRootArray_Add(&context->layoutElementTreeRoots, NEW_STRUCT(Clay__LayoutElementTreeRoot) { .layoutElementIndex = 0 });
+	AddValue_ArrayI32(&context->openLayoutElementStack, 0);
+	AddValue_Clay__LayoutElementTreeRootArray(&context->layoutElementTreeRoots, NEW_STRUCT(Clay__LayoutElementTreeRoot) { .layoutElementIndex = 0 });
 }
 
 WASM_EXPORT("Clay_EndLayout")
@@ -432,7 +432,7 @@ CLAY_DECOR bool Clay_Hovered(void)
 	}
 	for (uxx iIndex = 0; iIndex < context->pointerOverIds.length; ++iIndex)
 	{
-		if (Clay__ElementIdArray_Get(&context->pointerOverIds, iIndex)->id == openLayoutElement->id)
+		if (Get_Clay__ElementIdArray(&context->pointerOverIds, iIndex)->id == openLayoutElement->id)
 		{
 			return true;
 		}
@@ -457,7 +457,7 @@ CLAY_DECOR bool Clay_PointerOver(Clay_ElementId elementId) // TODO return priori
 	Clay_Context* context = Clay_GetCurrentContext();
 	for (uxx iIndex = 0; iIndex < context->pointerOverIds.length; ++iIndex)
 	{
-		if (Clay__ElementIdArray_Get(&context->pointerOverIds, iIndex)->id == elementId.id)
+		if (Get_Clay__ElementIdArray(&context->pointerOverIds, iIndex)->id == elementId.id)
 		{
 			return true;
 		}
@@ -471,7 +471,7 @@ CLAY_DECOR Clay_ScrollContainerData Clay_GetScrollContainerData(Clay_ElementId i
 	Clay_Context* context = Clay_GetCurrentContext();
 	for (uxx sIndex = 0; sIndex < context->scrollContainerDatas.length; ++sIndex)
 	{
-		Clay__ScrollContainerDataInternal* scrollContainerData = Clay__ScrollContainerDataInternalArray_Get(&context->scrollContainerDatas, sIndex);
+		Clay__ScrollContainerDataInternal* scrollContainerData = Get_Clay__ScrollContainerDataInternalArray(&context->scrollContainerDatas, sIndex);
 		if (scrollContainerData->elementId == id.id)
 		{
 			//TODO: Remove the usage of layoutElement, and don't return scrollConfig? Or make sure that layoutElement comes from this frame before passing it back to the calling code?

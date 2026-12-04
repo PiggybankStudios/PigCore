@@ -14,14 +14,36 @@ Description:
 
 // Usage: Doing DECLARE_AND_IMPLEMENT_TYPED_ARRAY(int, ArrayInt); will generate the following API
 //  (declaration and implementation, use DECLARE_TYPED_ARRAY and IMPLEMENT_TYPED_ARRAY if you want to separate declaration for a header and implementation for a source file)
-// void     ArrayInt_Free(ArrayInt* array, Arena* arena);
-// ArrayInt ArrayInt_Init(uxx initialCapacity, Arena* arena);
-// int*     ArrayInt_Get(ArrayInt* array, uxx index);
-// int      ArrayInt_GetValue(ArrayInt* array, uxx index);
-// int*     ArrayInt_Add(ArrayInt* array, int item);
-// int*     ArrayIntSlice_Get(ArrayIntSlice* slice, uxx index);
-// int      ArrayInt_RemoveSwapback(ArrayInt* array, uxx index);
-// void     ArrayInt_Set(ArrayInt* array, uxx index, int value);
+// void                       Free_ArrayInt(ArrayInt* array, Arena* arena);
+// ArrayInt                   Init_ArrayInt(uxx initialCapacity, Arena* arena);
+// void                      Empty_ArrayInt(ArrayInt* array);
+// void                       Grow_ArrayInt(ArrayInt* array, uxx numItemsRequired);
+// int*                        Get_ArrayInt(ArrayInt* array, uxx index);
+// int                    GetValue_ArrayInt(ArrayInt* array, uxx index);
+// void                   SetValue_ArrayInt(ArrayInt* array, uxx index, int value);
+// int*                InsertItems_ArrayInt(ArrayInt* array, uxx index, uxx numItems);
+// int*                 InsertItem_ArrayInt(ArrayInt* array, uxx index);
+// int*                   AddItems_ArrayInt(ArrayInt* array, uxx numItems);
+// int*                    AddItem_ArrayInt(ArrayInt* array);
+// void               InsertValues_ArrayInt(ArrayInt* array, uxx index, uxx numValues, const int* values);
+// void                InsertValue_ArrayInt(ArrayInt* array, uxx index, int value);
+// void                  AddValues_ArrayInt(ArrayInt* array, uxx numValues, const int* values);
+// void                   AddValue_ArrayInt(ArrayInt* array, int value);
+// int*                     Append_ArrayInt(ArrayInt* dstArray, const ArrayInt* srcArray);
+// void                RemoveItems_ArrayInt(ArrayInt* array, uxx index, uxx numItems);
+// void                 RemoveItem_ArrayInt(ArrayInt* array, uxx index);
+// void            RemoveItemsSwap_ArrayInt(ArrayInt* array, uxx index, uxx numItems);
+// void             RemoveItemSwap_ArrayInt(ArrayInt* array, uxx index);
+// void                   PopItems_ArrayInt(ArrayInt* array, uxx numItems);
+// void                    PopItem_ArrayInt(ArrayInt* array);
+// int*                  FirstItem_ArrayInt(ArrayInt* array);
+// int*                   LastItem_ArrayInt(ArrayInt* array);
+// int                  FirstValue_ArrayInt(ArrayInt* array);
+// int                   LastValue_ArrayInt(ArrayInt* array);
+// ArrayIntSlice          GetSlice_ArrayInt(ArrayInt* array, uxx startIndex, uxx endIndex);
+// ArrayIntSlice     GetSlice_ArrayIntSlice(arrayStructNameSlice* slice, uxx startIndex, uxx endIndex);
+// int*                   Get_ArrayIntSlice(arrayStructNameSlice* slice, uxx index);
+// int               GetValue_ArrayIntSlice(arrayStructNameSlice* slice, uxx index);
 
 #ifndef _STRUCT_TYPED_ARRAY_H
 #define _STRUCT_TYPED_ARRAY_H
@@ -36,49 +58,41 @@ Description:
 // |                            Macros                            |
 // +--------------------------------------------------------------+
 // The below functions define array bounds checking and convenience functions for a provided type.
-#define DECLARE_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)         \
-functionDecor void arrayStructName##_Free(arrayStructName* array, Arena* arena);                 \
-functionDecor arrayStructName arrayStructName##_Init(uxx initialCapacity, Arena* arena);         \
-functionDecor elementType* arrayStructName##_Get(arrayStructName* array, uxx index);             \
-functionDecor elementType arrayStructName##_GetValue(arrayStructName* array, uxx index);         \
-functionDecor elementType* arrayStructName##_Add(arrayStructName* array, elementType item);      \
-functionDecor elementType* arrayStructName##Slice_Get(arrayStructName##Slice* slice, uxx index); \
-functionDecor elementType arrayStructName##_RemoveSwapback(arrayStructName* array, uxx index);   \
-functionDecor void arrayStructName##_Set(arrayStructName* array, uxx index, elementType value);
-//TODO: Redo this API: 
-//  Free_##arrayStructName
-//  Init_##arrayStructName
-//  Empty_##arrayStructName
-//  Grow_##arrayStructName
-//  Get_##arrayStructName
-//  GetValue_##arrayStructName
-//  InsertItems_##arrayStructName
-//  InsertItem_##arrayStructName
-//  AddItems_##arrayStructName
-//  AddItem_##arrayStructName
-//  InsertValues_##arrayStructName
-//  InsertValue_##arrayStructName
-//  AddValues_##arrayStructName
-//  AddValue_##arrayStructName
-//  Append_##arrayStructName
-//  RemoveItems_##arrayStructName
-//  RemoveItem_##arrayStructName
-//  RemoveItemsSwap_##arrayStructName
-//  RemoveItemSwap_##arrayStructName
-//  PopItems_##arrayStructName
-//  PopItem_##arrayStructName
-//  FirstItem_##arrayStructName
-//  LastItem_##arrayStructName
-//  FirstValue_##arrayStructName
-//  LastValue_##arrayStructName
-//  GetSlice_##arrayStructName
-//  GetSlice_##arrayStructName##Slice
-//  Get_##arrayStructName##Slice
-//  GetValue_##arrayStructName##Slice
+#define DECLARE_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)                                                      \
+functionDecor void                       Free_##arrayStructName(arrayStructName* array, Arena* arena);                                        \
+functionDecor arrayStructName            Init_##arrayStructName(uxx initialCapacity, Arena* arena);                                           \
+functionDecor void                      Empty_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor void                       Grow_##arrayStructName(arrayStructName* array, uxx numItemsRequired);                                \
+functionDecor elementType*                Get_##arrayStructName(arrayStructName* array, uxx index);                                           \
+functionDecor elementType            GetValue_##arrayStructName(arrayStructName* array, uxx index);                                           \
+functionDecor void                   SetValue_##arrayStructName(arrayStructName* array, uxx index, elementType value);                        \
+functionDecor elementType*        InsertItems_##arrayStructName(arrayStructName* array, uxx index, uxx numItems);                             \
+functionDecor elementType*         InsertItem_##arrayStructName(arrayStructName* array, uxx index);                                           \
+functionDecor elementType*           AddItems_##arrayStructName(arrayStructName* array, uxx numItems);                                        \
+functionDecor elementType*            AddItem_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor elementType*       InsertValues_##arrayStructName(arrayStructName* array, uxx index, uxx numValues, const elementType* values); \
+functionDecor elementType*        InsertValue_##arrayStructName(arrayStructName* array, uxx index, elementType value);                        \
+functionDecor elementType*          AddValues_##arrayStructName(arrayStructName* array, uxx numValues, const elementType* values);            \
+functionDecor elementType*           AddValue_##arrayStructName(arrayStructName* array, elementType value);                                   \
+functionDecor elementType*             Append_##arrayStructName(arrayStructName* dstArray, const arrayStructName* srcArray);                  \
+functionDecor void                RemoveItems_##arrayStructName(arrayStructName* array, uxx index, uxx numItems);                             \
+functionDecor void                 RemoveItem_##arrayStructName(arrayStructName* array, uxx index);                                           \
+functionDecor void            RemoveItemsSwap_##arrayStructName(arrayStructName* array, uxx index, uxx numItems);                             \
+functionDecor elementType      RemoveItemSwap_##arrayStructName(arrayStructName* array, uxx index);                                           \
+functionDecor void                   PopItems_##arrayStructName(arrayStructName* array, uxx numItems);                                        \
+functionDecor void                    PopItem_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor elementType*          FirstItem_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor elementType*           LastItem_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor elementType          FirstValue_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor elementType           LastValue_##arrayStructName(arrayStructName* array);                                                      \
+functionDecor arrayStructName##Slice GetSlice_##arrayStructName(arrayStructName* array, uxx startIndex, uxx endIndex);                        \
+functionDecor arrayStructName##Slice GetSlice_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx startIndex, uxx endIndex);          \
+functionDecor elementType*                Get_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index);                             \
+functionDecor elementType            GetValue_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index);
 
 #define IMPLEMENT_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)                 \
 elementType arrayStructName##_DEFAULT = ZEROED;                                                            \
-functionDecor void arrayStructName##_Free(arrayStructName* array, Arena* arena)                            \
+functionDecor void Free_##arrayStructName(arrayStructName* array, Arena* arena)                            \
 {                                                                                                          \
 	NotNull(array);                                                                                        \
 	NotNull(arena);                                                                                        \
@@ -90,7 +104,7 @@ functionDecor void arrayStructName##_Free(arrayStructName* array, Arena* arena) 
 	array->allocLength = 0;                                                                                \
 	array->length = 0;                                                                                     \
 }                                                                                                          \
-functionDecor arrayStructName arrayStructName##_Init(uxx initialCapacity, Arena* arena)                    \
+functionDecor arrayStructName Init_##arrayStructName(uxx initialCapacity, Arena* arena)                    \
 {                                                                                                          \
 	return NEW_STRUCT(arrayStructName) {                                                                   \
 		.length = 0,                                                                                       \
@@ -98,28 +112,28 @@ functionDecor arrayStructName arrayStructName##_Init(uxx initialCapacity, Arena*
 		.items = AllocArray(elementType, arena, initialCapacity)                                           \
 	};                                                                                                     \
 }                                                                                                          \
-functionDecor elementType* arrayStructName##_Get(arrayStructName* array, uxx index)                        \
+functionDecor elementType* Get_##arrayStructName(arrayStructName* array, uxx index)                        \
 {                                                                                                          \
 	return TypedArrayRangeCheck(index, array->length) ? &array->items[index] : &arrayStructName##_DEFAULT; \
 }                                                                                                          \
-functionDecor elementType arrayStructName##_GetValue(arrayStructName* array, uxx index)                    \
+functionDecor elementType GetValue_##arrayStructName(arrayStructName* array, uxx index)                    \
 {                                                                                                          \
 	return TypedArrayRangeCheck(index, array->length) ? array->items[index] : arrayStructName##_DEFAULT;   \
 }                                                                                                          \
-functionDecor elementType* arrayStructName##_Add(arrayStructName* array, elementType item)                 \
+functionDecor elementType* AddValue_##arrayStructName(arrayStructName* array, elementType value)           \
 {                                                                                                          \
 	if (TypedArrayCapacityCheck(array->length, array->allocLength))                                        \
 	{                                                                                                      \
-		array->items[array->length++] = item;                                                              \
+		array->items[array->length++] = value;                                                             \
 		return &array->items[array->length - 1];                                                           \
 	}                                                                                                      \
 	return &arrayStructName##_DEFAULT;                                                                     \
 }                                                                                                          \
-functionDecor elementType* arrayStructName##Slice_Get(arrayStructName##Slice* slice, uxx index)            \
+functionDecor elementType* Get_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index)          \
 {                                                                                                          \
     return TypedArrayRangeCheck(index, slice->length) ? &slice->items[index] : &arrayStructName##_DEFAULT; \
 }                                                                                                          \
-functionDecor elementType arrayStructName##_RemoveSwapback(arrayStructName* array, uxx index)              \
+functionDecor elementType RemoveItemSwap_##arrayStructName(arrayStructName* array, uxx index)              \
 {                                                                                                          \
 	if (TypedArrayRangeCheck(index, array->length))                                                        \
 	{                                                                                                      \
@@ -130,7 +144,7 @@ functionDecor elementType arrayStructName##_RemoveSwapback(arrayStructName* arra
 	}                                                                                                      \
 	return arrayStructName##_DEFAULT;                                                                      \
 }                                                                                                          \
-functionDecor void arrayStructName##_Set(arrayStructName* array, uxx index, elementType value)             \
+functionDecor void SetValue_##arrayStructName(arrayStructName* array, uxx index, elementType value)        \
 {                                                                                                          \
 	if (TypedArrayRangeCheck(index, array->allocLength))                                                   \
 	{                                                                                                      \
@@ -138,6 +152,26 @@ functionDecor void arrayStructName##_Set(arrayStructName* array, uxx index, elem
 		array->length = index < array->length ? array->length : index + 1;                                 \
 	}                                                                                                      \
 }
+//TODO: Implement           Empty_##arrayStructName
+//TODO: Implement            Grow_##arrayStructName
+//TODO: Implement     InsertItems_##arrayStructName
+//TODO: Implement      InsertItem_##arrayStructName
+//TODO: Implement        AddItems_##arrayStructName
+//TODO: Implement         AddItem_##arrayStructName
+//TODO: Implement    InsertValues_##arrayStructName
+//TODO: Implement     InsertValue_##arrayStructName
+//TODO: Implement       AddValues_##arrayStructName
+//TODO: Implement          Append_##arrayStructName
+//TODO: Implement     RemoveItems_##arrayStructName
+//TODO: Implement      RemoveItem_##arrayStructName
+//TODO: Implement RemoveItemsSwap_##arrayStructName
+//TODO: Implement        PopItems_##arrayStructName
+//TODO: Implement         PopItem_##arrayStructName
+//TODO: Implement       FirstItem_##arrayStructName
+//TODO: Implement        LastItem_##arrayStructName
+//TODO: Implement      FirstValue_##arrayStructName
+//TODO: Implement       LastValue_##arrayStructName
+//TODO: Implement        GetSlice_##arrayStructName
 
 //TODO: Somehow we should make it so we can add semicolon after this macro and not have the compiler complain! This would make our syntax highlighting better in Sublime
 #define DECLARE_TYPED_ARRAY_DECOR(elementType, arrayStructName, functionDecor)   \

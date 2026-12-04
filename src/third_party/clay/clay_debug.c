@@ -36,8 +36,8 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList(i32 initialRoots
 	for (i32 rootIndex = 0; rootIndex < initialRootsLength; ++rootIndex)
 	{
 		dfsBuffer.length = 0;
-		Clay__LayoutElementTreeRoot* root = Clay__LayoutElementTreeRootArray_Get(&context->layoutElementTreeRoots, rootIndex);
-		ArrayI32_Add(&dfsBuffer, (i32)root->layoutElementIndex);
+		Clay__LayoutElementTreeRoot* root = Get_Clay__LayoutElementTreeRootArray(&context->layoutElementTreeRoots, rootIndex);
+		AddValue_ArrayI32(&dfsBuffer, (i32)root->layoutElementIndex);
 		context->treeNodeVisited.items[0] = false;
 		if (rootIndex > 0)
 		{
@@ -49,8 +49,8 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList(i32 initialRoots
 		}
 		while (dfsBuffer.length > 0)
 		{
-			i32 currentElementIndex = ArrayI32_GetValue(&dfsBuffer, (int)dfsBuffer.length - 1);
-			Clay_LayoutElement* currentElement = Clay_LayoutElementArray_Get(&context->layoutElements, (int)currentElementIndex);
+			i32 currentElementIndex = GetValue_ArrayI32(&dfsBuffer, (int)dfsBuffer.length - 1);
+			Clay_LayoutElement* currentElement = Get_Clay_LayoutElementArray(&context->layoutElements, (int)currentElementIndex);
 			if (context->treeNodeVisited.items[dfsBuffer.length - 1])
 			{
 				if (!Clay__ElementHasConfig(currentElement, CLAY__ELEMENT_CONFIG_TYPE_TEXT) && currentElement->childrenOrTextContent.children.length > 0)
@@ -126,7 +126,7 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList(i32 initialRoots
 				}
 				for (uxx elementConfigIndex = 0; elementConfigIndex < currentElement->elementConfigs.length; ++elementConfigIndex)
 				{
-					Clay_ElementConfig* elementConfig = Clay__ElementConfigArraySlice_Get(&currentElement->elementConfigs, elementConfigIndex);
+					Clay_ElementConfig* elementConfig = Get_Clay__ElementConfigArraySlice(&currentElement->elementConfigs, elementConfigIndex);
 					if (elementConfig->type == CLAY__ELEMENT_CONFIG_TYPE_SHARED)
 					{
 						Color32 labelColor = {.valueU32=0x5AF38630}; //(243, 134, 48, 90)
@@ -189,7 +189,7 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList(i32 initialRoots
 			{
 				for (i32 i = currentElement->childrenOrTextContent.children.length - 1; i >= 0; --i)
 				{
-					ArrayI32_Add(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
+					AddValue_ArrayI32(&dfsBuffer, currentElement->childrenOrTextContent.children.elements[i]);
 					context->treeNodeVisited.items[dfsBuffer.length - 1] = false; // TODO needs to be ranged checked
 				}
 			}
@@ -201,7 +201,7 @@ Clay__RenderDebugLayoutData Clay__RenderDebugLayoutElementsList(i32 initialRoots
 		Clay_ElementId collapseButtonId = Clay__HashString(CLAY_STRING("Clay__DebugView_CollapseElement"), 0, 0);
 		for (i32 i = (int)context->pointerOverIds.length - 1; i >= 0; i--)
 		{
-			Clay_ElementId* elementId = Clay__ElementIdArray_Get(&context->pointerOverIds, i);
+			Clay_ElementId* elementId = Get_Clay__ElementIdArray(&context->pointerOverIds, i);
 			if (elementId->baseId == collapseButtonId.baseId)
 			{
 				Clay_LayoutElementHashMapItem* highlightedItem = Clay__GetHashMapItem(elementId->offset);
@@ -310,7 +310,7 @@ void Clay__RenderDebugView(void)
 	{
 		for (uxx pIndex = 0; pIndex < context->pointerOverIds.length; ++pIndex)
 		{
-			Clay_ElementId* elementId = Clay__ElementIdArray_Get(&context->pointerOverIds, pIndex);
+			Clay_ElementId* elementId = Get_Clay__ElementIdArray(&context->pointerOverIds, pIndex);
 			if (elementId->id == closeButtonId.id)
 			{
 				context->debugModeEnabled = false;
@@ -328,7 +328,7 @@ void Clay__RenderDebugView(void)
 	bool pointerInDebugView = context->pointerInfo.position.y < context->layoutDimensions.height - 300;
 	for (uxx sIndex = 0; sIndex < context->scrollContainerDatas.length; ++sIndex)
 	{
-		Clay__ScrollContainerDataInternal* scrollContainerData = Clay__ScrollContainerDataInternalArray_Get(&context->scrollContainerDatas, sIndex);
+		Clay__ScrollContainerDataInternal* scrollContainerData = Get_Clay__ScrollContainerDataInternalArray(&context->scrollContainerDatas, sIndex);
 		if (scrollContainerData->elementId == scrollId.id)
 		{
 			if (!context->externalScrollHandlingEnabled)
@@ -502,7 +502,7 @@ void Clay__RenderDebugView(void)
 				}
 				for (uxx elementConfigIndex = 0; elementConfigIndex < selectedItem->layoutElement->elementConfigs.length; ++elementConfigIndex)
 				{
-					Clay_ElementConfig* elementConfig = Clay__ElementConfigArraySlice_Get(&selectedItem->layoutElement->elementConfigs, elementConfigIndex);
+					Clay_ElementConfig* elementConfig = Get_Clay__ElementConfigArraySlice(&selectedItem->layoutElement->elementConfigs, elementConfigIndex);
 					Clay__RenderDebugViewElementConfigHeader(selectedItem->elementId.stringId, elementConfig->type);
 					switch (elementConfig->type)
 					{
