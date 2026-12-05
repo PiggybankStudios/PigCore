@@ -10,45 +10,45 @@ Description:
 //Clay__WarningArray is implemented in clay.h as part of the public API
 //Clay_RenderCommandArray is implemented in clay.h as part of the public API
 
-IMPLEMENT_TYPED_ARRAY(Clay_ElementId, Clay__ElementIdArray)
+IMPLEMENT_TYPED_ARRAY(Clay_ElementId, Clay__ElementIdArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_LayoutConfig, Clay__LayoutConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_LayoutConfig, Clay__LayoutConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_TextElementConfig, Clay__TextElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_TextElementConfig, Clay__TextElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_ImageElementConfig, Clay__ImageElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_ImageElementConfig, Clay__ImageElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_FloatingElementConfig, Clay__FloatingElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_FloatingElementConfig, Clay__FloatingElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_CustomElementConfig, Clay__CustomElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_CustomElementConfig, Clay__CustomElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_ScrollElementConfig, Clay__ScrollElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_ScrollElementConfig, Clay__ScrollElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_BorderElementConfig, Clay__BorderElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_BorderElementConfig, Clay__BorderElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_SharedElementConfig, Clay__SharedElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_SharedElementConfig, Clay__SharedElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_ElementConfig, Clay__ElementConfigArray)
+IMPLEMENT_TYPED_ARRAY(Clay_ElementConfig, Clay__ElementConfigArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__WrappedTextLine, Clay__WrappedTextLineArray)
+IMPLEMENT_TYPED_ARRAY(Clay__WrappedTextLine, Clay__WrappedTextLineArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__TextElementData, Clay__TextElementDataArray)
+IMPLEMENT_TYPED_ARRAY(Clay__TextElementData, Clay__TextElementDataArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_LayoutElement, Clay_LayoutElementArray)
+IMPLEMENT_TYPED_ARRAY(Clay_LayoutElement, Clay_LayoutElementArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__ScrollContainerDataInternal, Clay__ScrollContainerDataInternalArray)
+IMPLEMENT_TYPED_ARRAY(Clay__ScrollContainerDataInternal, Clay__ScrollContainerDataInternalArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__DebugElementData, Clay__DebugElementDataArray)
+IMPLEMENT_TYPED_ARRAY(Clay__DebugElementData, Clay__DebugElementDataArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay_LayoutElementHashMapItem, Clay__LayoutElementHashMapItemArray)
+IMPLEMENT_TYPED_ARRAY(Clay_LayoutElementHashMapItem, Clay__LayoutElementHashMapItemArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__MeasuredWord, Clay__MeasuredWordArray)
+IMPLEMENT_TYPED_ARRAY(Clay__MeasuredWord, Clay__MeasuredWordArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__MeasureTextCacheItem, Clay__MeasureTextCacheItemArray)
+IMPLEMENT_TYPED_ARRAY(Clay__MeasureTextCacheItem, Clay__MeasureTextCacheItemArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__LayoutElementTreeNode, Clay__LayoutElementTreeNodeArray)
+IMPLEMENT_TYPED_ARRAY(Clay__LayoutElementTreeNode, Clay__LayoutElementTreeNodeArray);
 
-IMPLEMENT_TYPED_ARRAY(Clay__LayoutElementTreeRoot, Clay__LayoutElementTreeRootArray)
+IMPLEMENT_TYPED_ARRAY(Clay__LayoutElementTreeRoot, Clay__LayoutElementTreeRootArray);
 
 /*
 LICENSE

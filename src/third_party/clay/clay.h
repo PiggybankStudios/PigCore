@@ -33,8 +33,8 @@
 #include "clay_arrays.h"
 #include "clay_types.h"
 #include "clay_globals.h"
-IMPLEMENT_TYPED_ARRAY(Clay__Warning, Clay__WarningArray)
-IMPLEMENT_TYPED_ARRAY(Clay_RenderCommand, Clay_RenderCommandArray)
+IMPLEMENT_TYPED_ARRAY(Clay__Warning, Clay__WarningArray);
+IMPLEMENT_TYPED_ARRAY(Clay_RenderCommand, Clay_RenderCommandArray);
 #include "clay_api.h"
 
 #ifdef CLAY_IMPLEMENTATION

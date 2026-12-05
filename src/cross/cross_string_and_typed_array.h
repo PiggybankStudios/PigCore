@@ -11,7 +11,7 @@ Date:   03\29\2025
 // |                 Header Function Declarations                 |
 // +--------------------------------------------------------------+
 #if !PIG_CORE_IMPLEMENTATION
-	DECLARE_TYPED_ARRAY(Str8, Str8Array)
+	DECLARE_TYPED_ARRAY(Str8, Str8Array);
 #endif
 
 // +--------------------------------------------------------------+
@@ -19,7 +19,7 @@ Date:   03\29\2025
 // +--------------------------------------------------------------+
 #if PIG_CORE_IMPLEMENTATION
 
-DECLARE_AND_IMPLEMENT_TYPED_ARRAY_DECOR(Str8, Str8Array, PEXP)
+DECLARE_AND_IMPLEMENT_TYPED_ARRAY_DECOR(Str8, Str8Array, PEXP);
 
 #endif //PIG_CORE_IMPLEMENTATION
 
