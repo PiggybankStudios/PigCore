@@ -91,156 +91,231 @@ functionDecor arrayStructName##Slice GetSlice_##arrayStructName##Slice(arrayStru
 functionDecor elementType*                Get_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index);                             \
 functionDecor elementType            GetValue_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index)
 
-#define IMPLEMENT_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)                                                                \
-elementType arrayStructName##_DEFAULT; /* Implemented at the end of the macro for semicolon reasons */                                                    \
-functionDecor void Free_##arrayStructName(arrayStructName* array, Arena* arena)                                                                           \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	Assert(arena != nullptr || array->arena != nullptr);                                                                                                  \
-	if (array->items != nullptr)                                                                                                                          \
-	{                                                                                                                                                     \
-		if (CanArenaFree(arena != nullptr ? arena : array->arena))                                                                                        \
-		{                                                                                                                                                 \
-			FreeArray(elementType, (arena != nullptr ? arena : array->arena), array->allocLength, array->items);                                          \
-		}                                                                                                                                                 \
-		array->items = nullptr;                                                                                                                           \
-	}                                                                                                                                                     \
-	array->allocLength = 0;                                                                                                                               \
-	array->length = 0;                                                                                                                                    \
-}                                                                                                                                                         \
-functionDecor arrayStructName Init_##arrayStructName(uxx initialCapacity, Arena* arena)                                                                   \
-{                                                                                                                                                         \
-	AssertMsg(initialCapacity > 0 || arena != nullptr, "Must provide initialCapacity if arena is nullptr");                                               \
-	return NEW_STRUCT(arrayStructName) {                                                                                                                  \
-		.arena = arena,                                                                                                                                   \
-		.length = 0,                                                                                                                                      \
-		.allocLength = initialCapacity,                                                                                                                   \
-		.items = AllocArray(elementType, arena, initialCapacity)                                                                                          \
-	};                                                                                                                                                    \
-}                                                                                                                                                         \
-functionDecor void Empty_##arrayStructName(arrayStructName* array)                                                                                        \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	array->length = 0;                                                                                                                                    \
-}                                                                                                                                                         \
-functionDecor bool Grow_##arrayStructName(arrayStructName* array, uxx numItemsRequired)                                                                   \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	if (array->allocLength >= numItemsRequired) { return true; }                                                                                          \
-	if (array->arena == nullptr) { return false; }                                                                                                        \
-	uxx newAllocSize = array->length;                                                                                                                     \
-	if (newAllocSize < 8) { newAllocSize = 8; }                                                                                                           \
-	while (newAllocSize < numItemsRequired) { newAllocSize *= 2; }                                                                                        \
-	elementType* newSpace = AllocArray(elementType, array->arena, newAllocSize);                                                                          \
-	if (newSpace == nullptr) { return false; }                                                                                                            \
-	if (array->length > 0) { MyMemCopy(newSpace, array->items, sizeof(elementType) * array->length); }                                                    \
-	if (array->items != nullptr) { FreeArray(elementType, array->arena, array->allocLength, array->items); }                                              \
-	array->items = newSpace;                                                                                                                              \
-	array->allocLength = newAllocSize;                                                                                                                    \
-	return true;                                                                                                                                          \
-}                                                                                                                                                         \
-functionDecor elementType* Get_##arrayStructName(arrayStructName* array, uxx index)                                                                       \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	return TypedArrayRangeCheck(index, array->length)                                                                                                     \
-		? &array->items[index]                                                                                                                            \
-		: &arrayStructName##_DEFAULT;                                                                                                                     \
-}                                                                                                                                                         \
-functionDecor elementType GetValue_##arrayStructName(arrayStructName* array, uxx index)                                                                   \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	return TypedArrayRangeCheck(index, array->length)                                                                                                     \
-		? array->items[index]                                                                                                                             \
-		: arrayStructName##_DEFAULT;                                                                                                                      \
-}                                                                                                                                                         \
-functionDecor void SetValue_##arrayStructName(arrayStructName* array, uxx index, elementType value)                                                       \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	if (TypedArrayRangeCheck(index, array->allocLength))                                                                                                  \
-	{                                                                                                                                                     \
-		array->items[index] = value;                                                                                                                      \
-		array->length = index < array->length ? array->length : index + 1;                                                                                \
-	}                                                                                                                                                     \
-}                                                                                                                                                         \
-elementType* InsertItems_##arrayStructName(arrayStructName* array, uxx index, uxx numItems)                                                               \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	if (TypedArrayRangeCheck(index, array->allocLength+1))                                                                                                \
-	{                                                                                                                                                     \
-		if (numItems == 0) { return &array->items[index]; }                                                                                               \
-		if (array->length+numItems <= array->allocLength ||                                                                                               \
-			Grow_##arrayStructName(array, array->length + numItems))                                                                                      \
-		{                                                                                                                                                 \
-			if (index < array->length) { MyMemMove(&array->items[index], &array->items[index+numItems], sizeof(elementType) * (array->length - index)); } \
-			array->length += numItems;                                                                                                                    \
-			return &array->items[index];                                                                                                                  \
-		}                                                                                                                                                 \
-	}                                                                                                                                                     \
-	return nullptr;                                                                                                                                       \
-}                                                                                                                                                         \
-elementType* InsertItem_##arrayStructName(arrayStructName* array, uxx index)                                                                              \
-{                                                                                                                                                         \
-	return InsertItems_##arrayStructName(array, index, 1);                                                                                                \
-}                                                                                                                                                         \
-elementType* AddItems_##arrayStructName(arrayStructName* array, uxx numItems)                                                                             \
-{                                                                                                                                                         \
-	return InsertItems_##arrayStructName(array, array->length, numItems);                                                                                 \
-}                                                                                                                                                         \
-elementType* AddItem_##arrayStructName(arrayStructName* array)                                                                                            \
-{                                                                                                                                                         \
-	return AddItems_##arrayStructName(array, 1);                                                                                                          \
-}                                                                                                                                                         \
-elementType* InsertValues_##arrayStructName(arrayStructName* array, uxx index, uxx numValues, const elementType* values)                                  \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	Assert(values != nullptr || numValues == 0);                                                                                                          \
-	elementType* result = InsertItems_##arrayStructName(array, index, numValues);                                                                         \
-	Assert(result != nullptr);                                                                                                                            \
-	if (numValues > 0) { MyMemCopy(result, values, sizeof(elementType) * numValues); }                                                                    \
-	return result;                                                                                                                                        \
-}                                                                                                                                                         \
-elementType* InsertValue_##arrayStructName(arrayStructName* array, uxx index, elementType value)                                                          \
-{                                                                                                                                                         \
-	return InsertValues_##arrayStructName(array, index, 1, (const elementType*)&value);                                                                   \
-}                                                                                                                                                         \
-elementType* AddValues_##arrayStructName(arrayStructName* array, uxx numValues, const elementType* values)                                                \
-{                                                                                                                                                         \
-	return InsertValues_##arrayStructName(array, array->length, numValues, values);                                                                       \
-}                                                                                                                                                         \
-functionDecor elementType* AddValue_##arrayStructName(arrayStructName* array, elementType value)                                                          \
-{                                                                                                                                                         \
-	return InsertValues_##arrayStructName(array, array->length, 1, (const elementType*)&value);                                                           \
-}                                                                                                                                                         \
-/*TODO: Implement          Append_##arrayStructName */                                                                                                    \
-/*TODO: Implement     RemoveItems_##arrayStructName */                                                                                                    \
-/*TODO: Implement      RemoveItem_##arrayStructName */                                                                                                    \
-/*TODO: Implement RemoveItemsSwap_##arrayStructName */                                                                                                    \
-functionDecor elementType RemoveItemSwap_##arrayStructName(arrayStructName* array, uxx index)                                                             \
-{                                                                                                                                                         \
-	NotNull(array);                                                                                                                                       \
-	if (TypedArrayRangeCheck(index, array->length))                                                                                                       \
-	{                                                                                                                                                     \
-		array->length--;                                                                                                                                  \
-		elementType removed = array->items[index];                                                                                                        \
-		array->items[index] = array->items[array->length];                                                                                                \
-		return removed;                                                                                                                                   \
-	}                                                                                                                                                     \
-	else { return arrayStructName##_DEFAULT; }                                                                                                            \
-}                                                                                                                                                         \
-/* TODO: Implement        PopItems_##arrayStructName */                                                                                                   \
-/* TODO: Implement         PopItem_##arrayStructName */                                                                                                   \
-/* TODO: Implement       FirstItem_##arrayStructName */                                                                                                   \
-/* TODO: Implement        LastItem_##arrayStructName */                                                                                                   \
-/* TODO: Implement      FirstValue_##arrayStructName */                                                                                                   \
-/* TODO: Implement       LastValue_##arrayStructName */                                                                                                   \
-/* TODO: Implement        GetSlice_##arrayStructName */                                                                                                   \
-functionDecor elementType* Get_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index)                                                         \
-{                                                                                                                                                         \
-    return TypedArrayRangeCheck(index, slice->length)                                                                                                     \
-    	? &slice->items[index]                                                                                                                            \
-    	: &arrayStructName##_DEFAULT;                                                                                                                     \
-}                                                                                                                                                         \
-/* Comes at the end so a semicolon is required when invoking the macro */                                                                                 \
+#define IMPLEMENT_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)                               \
+elementType arrayStructName##_DEFAULT; /* Implemented at the end of the macro for semicolon reasons */                   \
+functionDecor void Free_##arrayStructName(arrayStructName* array, Arena* arena)                                          \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(arena != nullptr || array->arena != nullptr);                                                                 \
+	if (array->items != nullptr)                                                                                         \
+	{                                                                                                                    \
+		if (CanArenaFree(arena != nullptr ? arena : array->arena))                                                       \
+		{                                                                                                                \
+			FreeArray(elementType, (arena != nullptr ? arena : array->arena), array->allocLength, array->items);         \
+		}                                                                                                                \
+		array->items = nullptr;                                                                                          \
+	}                                                                                                                    \
+	array->allocLength = 0;                                                                                              \
+	array->length = 0;                                                                                                   \
+}                                                                                                                        \
+functionDecor arrayStructName Init_##arrayStructName(uxx initialCapacity, Arena* arena)                                  \
+{                                                                                                                        \
+	AssertMsg(initialCapacity > 0 || arena != nullptr, "Must provide initialCapacity if arena is nullptr");              \
+	return NEW_STRUCT(arrayStructName) {                                                                                 \
+		.arena = arena,                                                                                                  \
+		.length = 0,                                                                                                     \
+		.allocLength = initialCapacity,                                                                                  \
+		.items = AllocArray(elementType, arena, initialCapacity)                                                         \
+	};                                                                                                                   \
+}                                                                                                                        \
+functionDecor void Empty_##arrayStructName(arrayStructName* array)                                                       \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	array->length = 0;                                                                                                   \
+}                                                                                                                        \
+functionDecor bool Grow_##arrayStructName(arrayStructName* array, uxx numItemsRequired)                                  \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	if (array->allocLength >= numItemsRequired) { return true; }                                                         \
+	if (array->arena == nullptr) { return false; }                                                                       \
+	uxx newAllocSize = array->length;                                                                                    \
+	if (newAllocSize < 8) { newAllocSize = 8; }                                                                          \
+	while (newAllocSize < numItemsRequired) { newAllocSize *= 2; }                                                       \
+	elementType* newSpace = AllocArray(elementType, array->arena, newAllocSize);                                         \
+	if (newSpace == nullptr) { return false; }                                                                           \
+	if (array->length > 0) { MyMemCopy(newSpace, array->items, sizeof(elementType) * array->length); }                   \
+	if (array->items != nullptr) { FreeArray(elementType, array->arena, array->allocLength, array->items); }             \
+	array->items = newSpace;                                                                                             \
+	array->allocLength = newAllocSize;                                                                                   \
+	return true;                                                                                                         \
+}                                                                                                                        \
+functionDecor elementType* Get_##arrayStructName(arrayStructName* array, uxx index)                                      \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	return TypedArrayRangeCheck(index, array->length)                                                                    \
+		? &array->items[index]                                                                                           \
+		: &arrayStructName##_DEFAULT;                                                                                    \
+}                                                                                                                        \
+functionDecor elementType GetValue_##arrayStructName(arrayStructName* array, uxx index)                                  \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	return TypedArrayRangeCheck(index, array->length)                                                                    \
+		? array->items[index]                                                                                            \
+		: arrayStructName##_DEFAULT;                                                                                     \
+}                                                                                                                        \
+functionDecor void SetValue_##arrayStructName(arrayStructName* array, uxx index, elementType value)                      \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	if (TypedArrayRangeCheck(index, array->allocLength))                                                                 \
+	{                                                                                                                    \
+		array->items[index] = value;                                                                                     \
+		array->length = index < array->length ? array->length : index + 1;                                               \
+	}                                                                                                                    \
+}                                                                                                                        \
+elementType* InsertItems_##arrayStructName(arrayStructName* array, uxx index, uxx numItems)                              \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	if (TypedArrayRangeCheck(index, array->allocLength+1))                                                               \
+	{                                                                                                                    \
+		if (numItems == 0) { return &array->items[index]; }                                                              \
+		if (array->length+numItems <= array->allocLength ||                                                              \
+			Grow_##arrayStructName(array, array->length + numItems))                                                     \
+		{                                                                                                                \
+			if (index < array->length)                                                                                   \
+			{                                                                                                            \
+				MyMemMove(                                                                                               \
+					&array->items[index],                                                                                \
+					&array->items[index+numItems],                                                                       \
+					sizeof(elementType) * (array->length - index)                                                        \
+				);                                                                                                       \
+			}                                                                                                            \
+			array->length += numItems;                                                                                   \
+			return &array->items[index];                                                                                 \
+		}                                                                                                                \
+	}                                                                                                                    \
+	return nullptr;                                                                                                      \
+}                                                                                                                        \
+elementType* InsertItem_##arrayStructName(arrayStructName* array, uxx index)                                             \
+{                                                                                                                        \
+	return InsertItems_##arrayStructName(array, index, 1);                                                               \
+}                                                                                                                        \
+elementType* AddItems_##arrayStructName(arrayStructName* array, uxx numItems)                                            \
+{                                                                                                                        \
+	return InsertItems_##arrayStructName(array, array->length, numItems);                                                \
+}                                                                                                                        \
+elementType* AddItem_##arrayStructName(arrayStructName* array)                                                           \
+{                                                                                                                        \
+	return AddItems_##arrayStructName(array, 1);                                                                         \
+}                                                                                                                        \
+elementType* InsertValues_##arrayStructName(arrayStructName* array, uxx index, uxx numValues, const elementType* values) \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(values != nullptr || numValues == 0);                                                                         \
+	elementType* result = InsertItems_##arrayStructName(array, index, numValues);                                        \
+	Assert(result != nullptr);                                                                                           \
+	if (numValues > 0) { MyMemCopy(result, values, sizeof(elementType) * numValues); }                                   \
+	return result;                                                                                                       \
+}                                                                                                                        \
+elementType* InsertValue_##arrayStructName(arrayStructName* array, uxx index, elementType value)                         \
+{                                                                                                                        \
+	return InsertValues_##arrayStructName(array, index, 1, (const elementType*)&value);                                  \
+}                                                                                                                        \
+elementType* AddValues_##arrayStructName(arrayStructName* array, uxx numValues, const elementType* values)               \
+{                                                                                                                        \
+	return InsertValues_##arrayStructName(array, array->length, numValues, values);                                      \
+}                                                                                                                        \
+functionDecor elementType* AddValue_##arrayStructName(arrayStructName* array, elementType value)                         \
+{                                                                                                                        \
+	return InsertValues_##arrayStructName(array, array->length, 1, (const elementType*)&value);                          \
+}                                                                                                                        \
+functionDecor elementType* Append_##arrayStructName(arrayStructName* dstArray, const arrayStructName* srcArray)          \
+{                                                                                                                        \
+	Assert(srcArray != nullptr && (srcArray->length == 0 || srcArray->items != nullptr));                                \
+	return AddValues_##arrayStructName(dstArray, srcArray->length, (const elementType*)srcArray->items);                 \
+}                                                                                                                        \
+functionDecor void RemoveItems_##arrayStructName(arrayStructName* array, uxx index, uxx numItems)                        \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(index+numItems <= array->length);                                                                             \
+	if (numItems == 0) { return; }                                                                                       \
+	if (index + numItems < array->length)                                                                                \
+	{                                                                                                                    \
+		MyMemMove(                                                                                                       \
+			&array->items[index],                                                                                        \
+			&array->items[index + numItems],                                                                             \
+			sizeof(elementType) * (array->length - (index + numItems))                                                   \
+		);                                                                                                               \
+	}                                                                                                                    \
+	array->length -= numItems;                                                                                           \
+}                                                                                                                        \
+functionDecor void RemoveItem_##arrayStructName(arrayStructName* array, uxx index)                                       \
+{                                                                                                                        \
+	RemoveItems_##arrayStructName(array, index, 1);                                                                      \
+}                                                                                                                        \
+functionDecor void RemoveItemsSwap_##arrayStructName(arrayStructName* array, uxx index, uxx numItems)                    \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(index + numItems <= array->length);                                                                           \
+	if (index + numItems < array->length)                                                                                \
+	{                                                                                                                    \
+		MyMemMove(                                                                                                       \
+			&array->items[index],                                                                                        \
+			&array->items[array->length - numItems],                                                                     \
+			sizeof(elementType) * numItems                                                                               \
+		);                                                                                                               \
+	}                                                                                                                    \
+	array->length -= numItems;                                                                                           \
+}                                                                                                                        \
+functionDecor elementType RemoveItemSwap_##arrayStructName(arrayStructName* array, uxx index)                            \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(TypedArrayRangeCheck(index, array->length));                                                                  \
+	array->length--;                                                                                                     \
+	elementType removed = array->items[index];                                                                           \
+	array->items[index] = array->items[array->length];                                                                   \
+	return removed;                                                                                                      \
+}                                                                                                                        \
+functionDecor void PopItems_##arrayStructName(arrayStructName* array, uxx numItems)                                      \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(numItems <= array->length);                                                                                   \
+	RemoteItems_##arrayStructName(array, array->length - numItems, numItems);                                            \
+}                                                                                                                        \
+functionDecor void PopItem_##arrayStructName(arrayStructName* array)                                                     \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(numItems <= array->length);                                                                                   \
+	RemoteItems_##arrayStructName(array, array->length - 1, 1);                                                          \
+}                                                                                                                        \
+functionDecor elementType* FirstItem_##arrayStructName(arrayStructName* array)                                           \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	return (array->length > 0) ? &array->items[0] : nullptr;                                                             \
+}                                                                                                                        \
+functionDecor elementType* LastItem_##arrayStructName(arrayStructName* array)                                            \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	return (array->length > 0) ? &array->items[array->length - 1] : nullptr;                                             \
+}                                                                                                                        \
+functionDecor elementType FirstValue_##arrayStructName(arrayStructName* array)                                           \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(array->length > 0);                                                                                           \
+	return array->items[0];                                                                                              \
+}                                                                                                                        \
+functionDecor elementType LastValue_##arrayStructName(arrayStructName* array)                                            \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(array->length > 0);                                                                                           \
+	return array->items[array->length - 1];                                                                              \
+}                                                                                                                        \
+functionDecor arrayStructName##Slice GetSlice_##arrayStructName(arrayStructName* array, uxx startIndex, uxx endIndex)    \
+{                                                                                                                        \
+	NotNull(array);                                                                                                      \
+	Assert(startIndex <= endIndex);                                                                                      \
+	Assert(endIndex <= array->length);                                                                                   \
+	return NEW_STRUCT(arrayStructName##Slice){                                                                           \
+		.length = endIndex - startIndex,                                                                                 \
+		.items = &array->items[startIndex],                                                                              \
+	};                                                                                                                   \
+}                                                                                                                        \
+functionDecor elementType* Get_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index)                        \
+{                                                                                                                        \
+    return TypedArrayRangeCheck(index, slice->length)                                                                    \
+    	? &slice->items[index]                                                                                           \
+    	: &arrayStructName##_DEFAULT;                                                                                    \
+}                                                                                                                        \
+/* Comes at the end so a semicolon is required when invoking the macro */                                                \
 elementType arrayStructName##_DEFAULT = ZEROED 
 
 
