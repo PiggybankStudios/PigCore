@@ -269,13 +269,13 @@ functionDecor void PopItems_##arrayStructName(arrayStructName* array, uxx numIte
 {                                                                                                                        \
 	NotNull(array);                                                                                                      \
 	Assert(numItems <= array->length);                                                                                   \
-	RemoteItems_##arrayStructName(array, array->length - numItems, numItems);                                            \
+	RemoveItems_##arrayStructName(array, array->length - numItems, numItems);                                            \
 }                                                                                                                        \
 functionDecor void PopItem_##arrayStructName(arrayStructName* array)                                                     \
 {                                                                                                                        \
 	NotNull(array);                                                                                                      \
-	Assert(numItems <= array->length);                                                                                   \
-	RemoteItems_##arrayStructName(array, array->length - 1, 1);                                                          \
+	Assert(array->length > 0);                                                                                           \
+	RemoveItems_##arrayStructName(array, array->length - 1, 1);                                                          \
 }                                                                                                                        \
 functionDecor elementType* FirstItem_##arrayStructName(arrayStructName* array)                                           \
 {                                                                                                                        \
