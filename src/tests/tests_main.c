@@ -169,6 +169,17 @@ void PrintNumbers(VarArray* array)
 	}
 	PrintLine_D(" }");
 }
+
+void PrintHashMap(HashMap* map)
+{
+	#if HASH_MAP_DEBUG_INFO
+	const char* creationFileName = map->creationFilePath;
+	for (u64 cIndex = 0; map->creationFilePath != nullptr && map->creationFilePath[cIndex] != '\0'; cIndex++) { char c = map->creationFilePath[cIndex]; if (c == '/' || c == '\\') { creationFileName = &map->creationFilePath[cIndex+1]; } }
+	PrintLine_D("HashMap %llu/%llu slots (slotSize=%llu, slots=%p, from %s:%llu %s)", map->count, map->numSlots, map->slotSize, map->slots, creationFileName, map->creationLineNumber, map->creationFuncName);
+	#else
+	PrintLine_D("HashMap %llu/%llu slots (slotSize=%llu, slots=%p)", map->count, map->numSlots, map->slotSize, map->slots);
+	#endif
+}
 #endif
 
 #if 1
@@ -1191,6 +1202,32 @@ int main(int argc, char* argv[])
 		PrintLine_D("Allocated %p with alignment 1", allocPntr);
 		MyFreeAligned(allocPntr);
 		WriteLine_D("Freed!");
+	}
+	#endif
+	
+	// +==============================+
+	// |        HashMap Tests         |
+	// +==============================+
+	#if 1
+	{
+		HashMap map1;
+		InitHashMapWithInitial(u8, Str8, &map1, stdHeap, 0);
+		PrintHashMap(&map1);
+		{ u8 key = 0; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Zero");  }
+		{ u8 key = 1; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("One");   }
+		{ u8 key = 2; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Two");   }
+		{ u8 key = 3; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Three"); }
+		{ u8 key = 4; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Four");  }
+		{ u8 key = 5; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Five");  }
+		{ u8 key = 6; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Six");   }
+		{ u8 key = 7; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Seven"); }
+		{ u8 key = 8; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Eight"); }
+		{ u8 key = 9; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Nine");  }
+		PrintHashMap(&map1);
+		FreeHashMap(&map1);
+		
+		StrMap map2;
+		// InitStrMapWithInitial(Str8, &map2, stdHeap, 0);
 	}
 	#endif
 	

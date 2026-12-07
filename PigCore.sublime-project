@@ -3893,6 +3893,7 @@
 			"void FreeFontAtlas(PigFont* font, FontAtlas* atlas)",
 			"void FreeFontKerningTable(Arena* arena, FontKerningTable* kerningTable)",
 			"void FreeGfxPipeline(GfxPipeline* pipeline)",
+			"void FreeHashMap(HashMap* map)",
 			"void FreeImageData(Arena* arena, ImageData* imageData)",
 			"void FreeJStr(JNIEnv* env, jstring jstr)",
 			"void FreeMem(Arena* arena, void* allocPntr, uxx allocSize)",
