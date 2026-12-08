@@ -179,6 +179,22 @@ void PrintHashMap(HashMap* map)
 	#else
 	PrintLine_D("HashMap %llu/%llu slots (slotSize=%llu, slots=%p)", map->count, map->numSlots, map->slotSize, map->slots);
 	#endif
+	for (uxx sIndex = 0; sIndex < map->numSlots; sIndex++)
+	{
+		u8* slotPntr = ((u8*)map->slots) + (sIndex * map->slotSize);
+		u32 slotHash = *(u32*)slotPntr;
+		if (slotHash != HASH_MAP_EMPTY_HASH)
+		{
+			u8* keyPntr = &slotPntr[map->keyOffset];
+			u8* valuePntr = &slotPntr[map->valueOffset];
+			if (map->typeInfo.valueSize == sizeof(Str8))
+			{
+				Str8 value = *(Str8*)valuePntr;
+				PrintLine_D("\t[%2llu] 0x%08X: \"%.*s\"", sIndex, slotHash, StrPrint(value));
+			}
+		}
+		else { PrintLine_D("\t[%2llu] EMPTY", sIndex); }
+	}
 }
 #endif
 
@@ -1219,11 +1235,22 @@ int main(int argc, char* argv[])
 		{ u8 key = 3; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Three"); }
 		{ u8 key = 4; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Four");  }
 		{ u8 key = 5; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Five");  }
+		PrintHashMap(&map1);
 		{ u8 key = 6; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Six");   }
 		{ u8 key = 7; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Seven"); }
 		{ u8 key = 8; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Eight"); }
 		{ u8 key = 9; Str8* value = HashMapAdd(u8, Str8, &map1, &key); *value = StrLit("Nine");  }
 		PrintHashMap(&map1);
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 0); PrintLine_D("Item at [0]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 1); PrintLine_D("Item at [1]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 2); PrintLine_D("Item at [2]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 3); PrintLine_D("Item at [3]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 4); PrintLine_D("Item at [4]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 5); PrintLine_D("Item at [5]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 6); PrintLine_D("Item at [6]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 7); PrintLine_D("Item at [7]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 8); PrintLine_D("Item at [8]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
+		{ Str8* str = HashMapGetU8Key(Str8, &map1, 9); PrintLine_D("Item at [9]: \"%.*s\" offset %llu", StrPrint(*str), (u64)((u8*)str - (u8*)map1.slots)); }
 		FreeHashMap(&map1);
 		
 		StrMap map2;

@@ -29,15 +29,38 @@ Description:
 
 #define HASH_MAP_DEFAULT_FILL_LIMIT 0.75f
 
-typedef plex HashMap HashMap;
-plex HashMap
+typedef plex HashMapTypeInfo HashMapTypeInfo;
+plex HashMapTypeInfo
 {
-	Arena* arena;
-	
 	uxx keySize;
 	uxx keyAlignment;
 	uxx valueSize;
 	uxx valueAlignment;
+};
+#define MakeHashMapTypeInfo_Const(keySizeValue, keyAlignmentValue, valueSizeValue, valueAlignmentValue) { \
+	.keySize        = (keySizeValue),                                                                     \
+	.keyAlignment   = (keyAlignmentValue),                                                                \
+	.valueSize      = (valueSizeValue),                                                                   \
+	.valueAlignment = (valueAlignmentValue),                                                              \
+}
+#define MakeHashMapTypeInfo(keySize, keyAlignment, valueSize, valueAlignment) NEW_STRUCT(HashMapTypeInfo)MakeHashMapTypeInfo_Const((keySize), (keyAlignment), (valueSize), (valueAlignment))
+#if LANGUAGE_IS_C
+#define MakeHashMapTypeInfoFromTypes(keyType, valueType) MakeHashMapTypeInfo(sizeof(keyType), (uxx)_Alignof(keyType), sizeof(valueType), (uxx)_Alignof(valueType))
+#else
+#define MakeHashMapTypeInfoFromTypes(keyType, valueType) MakeHashMapTypeInfo(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>())
+#endif
+#define AssertHashMapTypeInfoMatches(mapTypeInfo, inputTypeInfo) do {                                                             \
+	AssertMsg((mapTypeInfo).keySize        == (inputTypeInfo).keySize,        "Incorrect key type passed to HashMap function");   \
+	AssertMsg((mapTypeInfo).keyAlignment   == (inputTypeInfo).keyAlignment,   "Incorrect key type passed to HashMap function");   \
+	AssertMsg((mapTypeInfo).valueSize      == (inputTypeInfo).valueSize,      "Incorrect value type passed to HashMap function"); \
+	AssertMsg((mapTypeInfo).valueAlignment == (inputTypeInfo).valueAlignment, "Incorrect value type passed to HashMap function"); \
+} while(0)
+
+typedef plex HashMap HashMap;
+plex HashMap
+{
+	Arena* arena;
+	HashMapTypeInfo typeInfo;
 	
 	uxx slotSize;
 	uxx slotAlignment;
@@ -63,12 +86,25 @@ plex HashMap
 #if !PIG_CORE_IMPLEMENTATION
 	void FreeHashMap(HashMap* map);
 	#if HASH_MAP_DEBUG_INFO
-	void InitHashMap_(const char* filePath, uxx lineNumber, const char* funcName, uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, Arena* arena, uxx initialCountNeeded);
+	void InitHashMap_(const char* filePath, uxx lineNumber, const char* funcName, HashMapTypeInfo typeInfo, HashMap* map, Arena* arena, uxx initialCountNeeded);
 	#else
-	void InitHashMap_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, Arena* arena, uxx initialCountNeeded);
+	void InitHashMap_(HashMapTypeInfo typeInfo, HashMap* map, Arena* arena, uxx initialCountNeeded);
 	#endif
-	void* HashMapAddHashed_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, u32 hash, const void* keyPntr);
-	void* HashMapAdd_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, const void* keyPntr, const void* valuePntr);
+	void* HashMapAddHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
+	PIG_CORE_INLINE void* HashMapAdd_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr, const void* valuePntr);
+	bool HashMapContainsKeyHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
+	PIG_CORE_INLINE bool HashMapContainsKey_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
+	void* HashMapGetHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
+	PIG_CORE_INLINE void* HashMapGet_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
+	PIG_CORE_INLINE void*   HashMapGetU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
+	PIG_CORE_INLINE void*  HashMapGetU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
+	PIG_CORE_INLINE void*  HashMapGetU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
+	PIG_CORE_INLINE void*  HashMapGetU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
+	PIG_CORE_INLINE void*   HashMapGetI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
+	PIG_CORE_INLINE void*  HashMapGetI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
+	PIG_CORE_INLINE void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
+	PIG_CORE_INLINE void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
+	PIG_CORE_INLINE void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
 #endif
 
 // +--------------------------------------------------------------+
@@ -76,30 +112,28 @@ plex HashMap
 // +--------------------------------------------------------------+
 
 #if HASH_MAP_DEBUG_INFO
-	#if LANGUAGE_IS_C
-	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(__FILE__, __LINE__, __func__, sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType),            (mapPntr), (arenaPntr), (initialCountNeeded))
-	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(__FILE__, __LINE__, __func__, sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType),            (mapPntr), (arenaPntr), 0)
-	#else
-	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(__FILE__, __LINE__, __func__, sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr), (arenaPntr), (initialCountNeeded))
-	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(__FILE__, __LINE__, __func__, sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr), (arenaPntr), 0)
-	#endif
+	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(__FILE__, __LINE__, __func__, MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), (initialCountNeeded))
+	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(__FILE__, __LINE__, __func__, MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), 0)
 #else
-	#if LANGUAGE_IS_C
-	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType),            (mapPntr), (arenaPntr), (initialCountNeeded))
-	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType),            (mapPntr), (arenaPntr), 0)
-	#else
-	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr), (arenaPntr), (initialCountNeeded))
-	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr), (arenaPntr), 0)
-	#endif
+	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), (initialCountNeeded))
+	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), 0)
 #endif
 
-#if LANGUAGE_IS_C
-#define HashMapAdd(keyType, valueType, mapPntr, keyPntr)             (valueType*)HashMapAdd_(sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType), (mapPntr),         (void*)(keyPntr))
-#define HashMapAddHashed(keyType, valueType, mapPntr, hash, keyPntr) (valueType*)HashMapAdd_(sizeof(keyType), (uxx)_Alignof(keyType),            sizeof(valueType), (uxx)_Alignof(valueType), (mapPntr), (hash), (void*)(keyPntr))
-#else
-#define HashMapAdd(keyType, valueType, mapPntr, keyPntr)             (valueType*)HashMapAdd_(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr),         (void*)(keyPntr))
-#define HashMapAddHashed(keyType, valueType, mapPntr, hash, keyPntr) (valueType*)HashMapAdd_(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>(), (mapPntr), (hash), (void*)(keyPntr))
-#endif
+#define HashMapAddHashed(keyType, valueType, mapPntr, keyHash, keyPntr)           (valueType*)HashMapAdd_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapAdd(keyType, valueType, mapPntr, keyPntr)                          (valueType*)HashMapAdd_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapContainsKeyHashed(keyType, valueType, mapPntr, keyHash, keyPntr) HashMapContainsKeyHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapContainsKey(keyType, valueType, mapPntr, keyPntr)                      HashMapContainsKey_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapGetHashed(keyType, valueType, mapPntr, keyHash, keyPntr)     (valueType*)HashMapGetHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapGet(keyType, valueType, mapPntr, keyPntr)                          (valueType*)HashMapGet_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapGetU8Key(valueType, mapPntr, keyU8)                           (valueType*)HashMapGetU8Key_(MakeHashMapTypeInfoFromTypes(u8,      valueType), (mapPntr), (keyU8))
+#define HashMapGetU16Key(valueType, mapPntr, keyU16)                        (valueType*)HashMapGetU16Key_(MakeHashMapTypeInfoFromTypes(u16,     valueType), (mapPntr), (keyU16))
+#define HashMapGetU32Key(valueType, mapPntr, keyU32)                        (valueType*)HashMapGetU32Key_(MakeHashMapTypeInfoFromTypes(u32,     valueType), (mapPntr), (keyU32))
+#define HashMapGetU64Key(valueType, mapPntr, keyU64)                        (valueType*)HashMapGetU64Key_(MakeHashMapTypeInfoFromTypes(u64,     valueType), (mapPntr), (keyU64))
+#define HashMapGetI8Key(valueType, mapPntr, keyI8)                           (valueType*)HashMapGetI8Key_(MakeHashMapTypeInfoFromTypes(i8,      valueType), (mapPntr), (keyI8))
+#define HashMapGetI16Key(valueType, mapPntr, keyI16)                        (valueType*)HashMapGetI16Key_(MakeHashMapTypeInfoFromTypes(i16,     valueType), (mapPntr), (keyI16))
+#define HashMapGetI32Key(valueType, mapPntr, keyI32)                        (valueType*)HashMapGetI32Key_(MakeHashMapTypeInfoFromTypes(i32,     valueType), (mapPntr), (keyI32))
+#define HashMapGetI64Key(valueType, mapPntr, keyI64)                        (valueType*)HashMapGetI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
+#define HashMapGetPntrKey(valueType, mapPntr, keyPntr)                     (valueType*)HashMapGetPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |
@@ -121,25 +155,22 @@ PEXP void FreeHashMap(HashMap* map)
 #if HASH_MAP_DEBUG_INFO
 void InitHashMap_(
 	const char* filePath, uxx lineNumber, const char* funcName,
-	uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment,
+	HashMapTypeInfo typeInfo,
 	HashMap* map, Arena* arena, uxx initialCountNeeded)
 #else
 void InitHashMap_(
-	uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment,
+	HashMapTypeInfo typeInfo,
 	HashMap* map, Arena* arena, uxx initialCountNeeded)
 #endif
 {
 	ClearPointer(map);
-	Assert(keySize > 0);
-	Assert(valueSize > 0);
-	map->keySize = keySize;
-	map->keyAlignment = keyAlignment;
-	map->valueSize = valueSize;
-	map->valueAlignment = valueAlignment;
-	map->slotAlignment = MaxUXX(keyAlignment, valueAlignment);
-	map->keyOffset = sizeof(u32) + AlignOffset((void*)sizeof(u32), keyAlignment);
-	map->valueOffset = map->keyOffset + keySize + AlignOffset((void*)(map->keyOffset + keySize), valueAlignment);
-	map->slotSize = map->valueOffset + valueSize;
+	Assert(typeInfo.keySize > 0);
+	Assert(typeInfo.valueSize > 0);
+	map->typeInfo = typeInfo;
+	map->slotAlignment = MaxUXX(typeInfo.keyAlignment, typeInfo.valueAlignment);
+	map->keyOffset = sizeof(u32) + AlignOffset((void*)sizeof(u32), typeInfo.keyAlignment);
+	map->valueOffset = map->keyOffset + typeInfo.keySize + AlignOffset((void*)(map->keyOffset + typeInfo.keySize), typeInfo.valueAlignment);
+	map->slotSize = map->valueOffset + typeInfo.valueSize;
 	map->slotSize += AlignOffset((void*)map->slotSize, map->slotAlignment);
 	map->fillLimit = HASH_MAP_DEFAULT_FILL_LIMIT;
 	#if HASH_MAP_DEBUG_INFO
@@ -189,20 +220,17 @@ PEXP bool HashMapGrow(HashMap* map, uxx countRequired)
 	else { return false; }
 }
 
-PEXP void* HashMapAddHashed_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, u32 hash, const void* keyPntr)
+PEXP void* HashMapAddHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr)
 {
 	NotNull(map);
-	Assert(keySize        == map->keySize);
-	Assert(keyAlignment   == map->keyAlignment);
-	Assert(valueSize      == map->valueSize);
-	Assert(valueAlignment == map->valueAlignment);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
 	NotNull(keyPntr);
 	
-	hash = (hash == HASH_MAP_EMPTY_HASH) ? hash+1 : hash; //make sure we don't use the empty hash value
+	keyHash = (keyHash == HASH_MAP_EMPTY_HASH) ? keyHash+1 : keyHash; //make sure we don't use the empty hash value
 	
 	HashMapGrow(map, map->count + 1);
 	
-	uxx hashSlotIndex = (hash % map->numSlots);
+	uxx hashSlotIndex = (keyHash % map->numSlots);
 	u8* emptySlot = nullptr;
 	uxx slotIndex = hashSlotIndex;
 	bool firstIteration = true;
@@ -219,20 +247,19 @@ PEXP void* HashMapAddHashed_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx v
 	}
 	AssertMsg(emptySlot != nullptr, "Failed to find empty slot in HashMap. Is fillLimit set correctly?");
 	
-	*(u32*)emptySlot = hash;
-	MyMemCopy(&emptySlot[map->keyOffset], keyPntr, map->keySize);
+	*(u32*)emptySlot = keyHash;
+	MyMemCopy(&emptySlot[map->keyOffset], keyPntr, map->typeInfo.keySize);
 	void* valuePntr = &emptySlot[map->valueOffset];
 	//TODO: Should we clear the value to 0x00?
 	map->count++;
 	return valuePntr;
 }
 
-PEXP void* HashMapAdd_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, const void* keyPntr)
+PEXPI void* HashMapAdd_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr)
 {
-	Assert(keySize      == map->keySize);
-	Assert(keyAlignment == map->keyAlignment);
-	u32 hash = FnvHashU32(keyPntr, keySize);
-	return HashMapAddHashed_(keySize, keyAlignment, valueSize, valueAlignment, map, hash, keyPntr);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	u32 keyHash = FnvHashU32(keyPntr, map->typeInfo.keySize);
+	return HashMapAddHashed_(typeInfo, map, keyHash, keyPntr);
 }
 
 static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
@@ -244,10 +271,13 @@ static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
 	for (uxx sIndex = 0; sIndex < map->numSlots; sIndex++)
 	{
 		u8* slotPntr = ((u8*)map->slots) + (sIndex * map->slotSize);
-		if (!HashMap_IsSlotEmpty(slotPntr))
+		u32 slotHash = *(u32*)slotPntr;
+		if (slotHash != HASH_MAP_EMPTY_HASH)
 		{
-			void* newSlotValue = HashMapAdd_(map->keySize, map->keyAlignment, map->valueSize, map->valueAlignment, &newMap, (void*)slotPntr);
-			MyMemCopy(newSlotValue, &slotPntr[map->valueOffset], map->valueSize);
+			u8* keyPntr = &slotPntr[map->keyOffset];
+			u8* valuePntr = &slotPntr[map->valueOffset];
+			void* newSlotValue = HashMapAddHashed_(map->typeInfo, &newMap, slotHash, keyPntr);
+			MyMemCopy(newSlotValue, valuePntr, map->typeInfo.valueSize);
 		}
 	}
 	if (map->numSlots > 0)
@@ -260,47 +290,101 @@ static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
 	map->numSlots = newNumSlots;
 }
 
-PEXP bool HashMapContainsKeyHashed_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, u32 hash, const void* keyPntr)
+PEXP bool HashMapContainsKeyHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr)
 {
 	NotNull(map);
-	Assert(keySize        == map->keySize);
-	Assert(keyAlignment   == map->keyAlignment);
-	Assert(valueSize      == map->valueSize);
-	Assert(valueAlignment == map->valueAlignment);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
 	
 	if (map->numSlots == 0) { return false; }
 	
-	uxx hashSlotIndex = (hash % map->numSlots);
+	keyHash = (keyHash == HASH_MAP_EMPTY_HASH) ? keyHash+1 : keyHash; //make sure we don't use the empty hash value
+	
+	uxx hashSlotIndex = (keyHash % map->numSlots);
 	bool firstIteration = true;
+	uxx slotIndex = hashSlotIndex;
 	while (firstIteration || slotIndex != hashSlotIndex)
 	{
 		firstIteration = false;
 		u8* slotPntr = ((u8*)map->slots) + (slotIndex * map->slotSize);
-		if (*(u32*)slotPntr == hash)
+		u32 slotHash = *(u32*)slotPntr;
+		if (slotHash == HASH_MAP_EMPTY_HASH)
 		{
-			if (MyMemEquals(&slotPntr[map->keyOffset], keyPntr, keySize))
+			break;
+		}
+		else if (slotHash == keyHash)
+		{
+			if (MyMemEquals(&slotPntr[map->keyOffset], keyPntr, map->typeInfo.keySize))
 			{
 				return true;
 			}
 		}
+		slotIndex = (slotIndex+1) % map->numSlots;
 	}
 	
 	return false;
 }
 
-bool HashMapContainsKey_(uxx keySize, uxx keyAlignment, uxx valueSize, uxx valueAlignment, HashMap* map, const void* keyPntr)
+PEXPI bool HashMapContainsKey_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr)
 {
 	NotNull(map);
-	Assert(keySize      == map->keySize);
-	Assert(keyAlignment == map->keyAlignment);
-	u32 hash = FnvHashU32(keyPntr, map->keySize);
-	return HashMapContainsKeyHashed_(keySize, keyAlignment, valueSize, valueAlignment, map, hash, keyPntr);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	u32 keyHash = FnvHashU32(keyPntr, map->typeInfo.keySize);
+	return HashMapContainsKeyHashed_(typeInfo, map, keyHash, keyPntr);
 }
 
-//TODO: HashMapGetHashed_
-//TODO: HashMapGet_
-//TODO: HashMapTryGetHashed_
-//TODO: HashMapTryGet_
+
+PEXP void* HashMapGetHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr)
+{
+	NotNull(map);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	
+	if (map->numSlots == 0) { return nullptr; }
+	
+	keyHash = (keyHash == HASH_MAP_EMPTY_HASH) ? keyHash+1 : keyHash; //make sure we don't use the empty hash value
+	
+	uxx hashSlotIndex = (keyHash % map->numSlots);
+	bool firstIteration = true;
+	uxx slotIndex = hashSlotIndex;
+	while (firstIteration || slotIndex != hashSlotIndex)
+	{
+		firstIteration = false;
+		u8* slotPntr = ((u8*)map->slots) + (slotIndex * map->slotSize);
+		u32 slotHash = *(u32*)slotPntr;
+		if (slotHash == HASH_MAP_EMPTY_HASH)
+		{
+			break;
+		}
+		else if (slotHash == keyHash)
+		{
+			if (MyMemEquals(&slotPntr[map->keyOffset], keyPntr, map->typeInfo.keySize))
+			{
+				return &slotPntr[map->valueOffset];
+			}
+		}
+		slotIndex = (slotIndex+1) % map->numSlots;
+	}
+	
+	return nullptr;
+}
+
+PEXPI void* HashMapGet_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr)
+{
+	NotNull(map);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	u32 keyHash = FnvHashU32(keyPntr, map->typeInfo.keySize);
+	return HashMapGetHashed_(typeInfo, map, keyHash, keyPntr);
+}
+
+PEXPI void*   HashMapGetU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8)  { return HashMapGet_(typeInfo, map,  &keyU8); }
+PEXPI void*  HashMapGetU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16)  { return HashMapGet_(typeInfo, map, &keyU16); }
+PEXPI void*  HashMapGetU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32)  { return HashMapGet_(typeInfo, map, &keyU32); }
+PEXPI void*  HashMapGetU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64)  { return HashMapGet_(typeInfo, map, &keyU64); }
+PEXPI void*   HashMapGetI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8)  { return HashMapGet_(typeInfo, map,  &keyI8); }
+PEXPI void*  HashMapGetI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16)  { return HashMapGet_(typeInfo, map, &keyI16); }
+PEXPI void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32)  { return HashMapGet_(typeInfo, map, &keyI32); }
+PEXPI void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64)  { return HashMapGet_(typeInfo, map, &keyI64); }
+PEXPI void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr) { return HashMapGet_(typeInfo, map, &keyPntr); }
+
 //TODO: HashMapGetAtIndex_
 //TODO: HashMapRemove_
 //TODO: HashMapRemovePntr_
