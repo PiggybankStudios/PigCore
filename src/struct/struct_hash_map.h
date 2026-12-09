@@ -105,6 +105,8 @@ plex HashMap
 	PIG_CORE_INLINE void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
 	PIG_CORE_INLINE void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
 	PIG_CORE_INLINE void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
+	PIG_CORE_INLINE void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex);
+	PIG_CORE_INLINE uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap);
 #endif
 
 // +--------------------------------------------------------------+
@@ -134,6 +136,7 @@ plex HashMap
 #define HashMapGetI32Key(valueType, mapPntr, keyI32)                        (valueType*)HashMapGetI32Key_(MakeHashMapTypeInfoFromTypes(i32,     valueType), (mapPntr), (keyI32))
 #define HashMapGetI64Key(valueType, mapPntr, keyI64)                        (valueType*)HashMapGetI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
 #define HashMapGetPntrKey(valueType, mapPntr, keyPntr)                     (valueType*)HashMapGetPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
+#define HashMapGetAtIndex(keyType, valueType, mapPntr, slotIndex)          (valueType*)HashMapGetAtIndex_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (slotIndex))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |
@@ -385,7 +388,26 @@ PEXPI void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 key
 PEXPI void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64)  { return HashMapGet_(typeInfo, map, &keyI64); }
 PEXPI void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr) { return HashMapGet_(typeInfo, map, &keyPntr); }
 
-//TODO: HashMapGetAtIndex_
+PEXPI void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex)
+{
+	NotNull(map);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	if (slotIndex >= map->numSlots) { return nullptr; }
+	u8* slotPntr = ((u8*)map->slots) + (map->slotSize * slotIndex);
+	u32 slotHash = *(u32*)&slotPntr[0];
+	if (slotHash == HASH_MAP_EMPTY_HASH) { return nullptr; }
+	return &slotPntr[map->valueOffset];
+}
+
+PEXPI uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap)
+{
+	NotNull(map);
+	if (pntrInMap == nullptr) { return UINTXX_MAX_VALUE; }
+	NotNull(map->slots);
+	AssertMsg((const u8*)pntrInMap >= (const u8*)map->slots && (const u8*)pntrInMap < ((const u8*)map->slots) + (map->numSlots * map->slotSize), "Called HashMapSlotIndexOf on pointer that does not belong to the HashMap!");
+	return (uxx)((const u8*)pntrInMap - (const u8*)map->slots) / map->slotSize;
+}
+
 //TODO: HashMapRemove_
 //TODO: HashMapRemovePntr_
 
