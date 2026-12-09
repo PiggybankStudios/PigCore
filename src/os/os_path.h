@@ -184,7 +184,7 @@ PEXP FilePath JoinPathsInArena3(Arena* arena, FilePath leftPath, FilePath middle
 	bool middlePathEndsWithSlash   = (middlePath.length > 0 && IsCharSlash(middlePath.chars[middlePath.length-1]));
 	bool rightPathStartsWithSlash  = (rightPath.length  > 0 && IsCharSlash(rightPath.chars[0]));
 	Str8 leftPathNoSlash     = StrSlice(leftPath, 0, leftPathEndsWithSlash ? leftPath.length-1 : leftPath.length);
-	Str8 middlePathNoSlashes = StrSlice(leftPath, middlePathStartsWithSlash ? 1 : 0, middlePathEndsWithSlash ? middlePath.length-1 : middlePath.length);
+	Str8 middlePathNoSlashes = StrSlice(middlePath, middlePathStartsWithSlash ? 1 : 0, middlePathEndsWithSlash ? middlePath.length-1 : middlePath.length);
 	Str8 rightPathNoSlash    = StrSliceFrom(rightPath, rightPathStartsWithSlash ? 1 : 0);
 	
 	FilePath result = ZEROED;
