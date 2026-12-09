@@ -107,6 +107,9 @@ plex HashMap
 	PIG_CORE_INLINE void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
 	PIG_CORE_INLINE void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex);
 	PIG_CORE_INLINE uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap);
+	void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrInMapToRemove);
+	PIG_CORE_INLINE void HashMapRemoveHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
+	PIG_CORE_INLINE void HashMapRemove_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
 #endif
 
 // +--------------------------------------------------------------+
@@ -137,6 +140,9 @@ plex HashMap
 #define HashMapGetI64Key(valueType, mapPntr, keyI64)                        (valueType*)HashMapGetI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
 #define HashMapGetPntrKey(valueType, mapPntr, keyPntr)                     (valueType*)HashMapGetPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
 #define HashMapGetAtIndex(keyType, valueType, mapPntr, slotIndex)          (valueType*)HashMapGetAtIndex_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (slotIndex))
+#define HashMapRemovePntr(keyType, valueType, mapPntr, pntrInMapToRemove)              HashMapRemovePntr_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (pntrInMapToRemove))
+#define HashMapRemoveHashed(keyType, valueType, mapPntr, keyHash, keyPntr)           HashMapRemoveHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapRemove(keyType, valueType, mapPntr, keyPntr)                                HashMapRemove_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyPntr))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |
@@ -223,6 +229,7 @@ PEXP bool HashMapGrow(HashMap* map, uxx countRequired)
 	else { return false; }
 }
 
+//TODO: Should we enforce no duplicates? Or should HashMapRemove get rid of multiple items if multiple matches are found?
 PEXP void* HashMapAddHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr)
 {
 	NotNull(map);
@@ -402,14 +409,61 @@ PEXPI void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotI
 PEXPI uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap)
 {
 	NotNull(map);
-	if (pntrInMap == nullptr) { return UINTXX_MAX_VALUE; }
+	if (pntrInMap == nullptr) { return UINTXX_MAX; }
 	NotNull(map->slots);
 	AssertMsg((const u8*)pntrInMap >= (const u8*)map->slots && (const u8*)pntrInMap < ((const u8*)map->slots) + (map->numSlots * map->slotSize), "Called HashMapSlotIndexOf on pointer that does not belong to the HashMap!");
 	return (uxx)((const u8*)pntrInMap - (const u8*)map->slots) / map->slotSize;
 }
 
-//TODO: HashMapRemove_
-//TODO: HashMapRemovePntr_
+PEXP void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrInMapToRemove)
+{
+	NotNull(pntrInMapToRemove);
+	uxx removingSlotIndex = HashMapSlotIndexOf(map, pntrInMapToRemove);
+	u8* removingSlotPntr = (u8*)HashMapGetAtIndex_(typeInfo, map, removingSlotIndex);
+	Assert(*(u32*)removingSlotPntr != HASH_MAP_EMPTY_HASH);
+	*(u32*)removingSlotPntr = HASH_MAP_EMPTY_HASH;
+	
+	uxx emptySlotIndex = removingSlotIndex;
+	u8* emptySlotPntr = removingSlotPntr;
+	uxx slotIndex = (removingSlotIndex+1) % map->numSlots;
+	while (slotIndex != removingSlotIndex)
+	{
+		u8* slotPntr = ((u8*)map->slots) + (map->slotSize * slotIndex);
+		u32 slotHash = *(u32*)slotPntr;
+		if (slotHash == HASH_MAP_EMPTY_HASH)
+		{
+			break;
+		}
+		else
+		{
+			uxx slotDesiredIndex = (slotHash % map->numSlots);
+			if (slotDesiredIndex <= emptySlotIndex)
+			{
+				MyMemCopy(emptySlotPntr, slotPntr, map->slotSize);
+				emptySlotPntr = slotPntr;
+				emptySlotIndex = slotIndex;
+				*(u32*)slotPntr = HASH_MAP_EMPTY_HASH;
+			}
+		}
+		slotIndex = (slotIndex+1) % map->numSlots;
+	}
+	
+	map->count--;
+}
+
+PEXPI void HashMapRemoveHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr)
+{
+	void* valuePntr = HashMapGetHashed_(typeInfo, map, keyHash, keyPntr);
+	AssertMsg(valuePntr != nullptr, "Tried to remove from HashMap using key that doesn't exist in the map!");
+	HashMapRemovePntr_(typeInfo, map, valuePntr);
+}
+PEXPI void HashMapRemove_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr)
+{
+	NotNull(map);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	u32 keyHash = FnvHashU32(keyPntr, map->typeInfo.keySize);
+	HashMapRemoveHashed_(typeInfo, map, keyHash, keyPntr);
+}
 
 #endif //PIG_CORE_IMPLEMENTATION
 
