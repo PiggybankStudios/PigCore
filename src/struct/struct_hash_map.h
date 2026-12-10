@@ -117,24 +117,33 @@ plex HashMap
 	void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrInMapToRemove);
 	PIG_CORE_INLINE void HashMapRemoveHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
 	PIG_CORE_INLINE void HashMapRemove_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
-	PIG_CORE_INLINE void*   HashMapAddU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
-	PIG_CORE_INLINE void*  HashMapAddU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
-	PIG_CORE_INLINE void*  HashMapAddU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
-	PIG_CORE_INLINE void*  HashMapAddU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
-	PIG_CORE_INLINE void*   HashMapAddI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
-	PIG_CORE_INLINE void*  HashMapAddI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
-	PIG_CORE_INLINE void*  HashMapAddI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
-	PIG_CORE_INLINE void*  HashMapAddI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
-	PIG_CORE_INLINE void* HashMapAddPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
-	PIG_CORE_INLINE void*   HashMapGetU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
-	PIG_CORE_INLINE void*  HashMapGetU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
-	PIG_CORE_INLINE void*  HashMapGetU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
-	PIG_CORE_INLINE void*  HashMapGetU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
-	PIG_CORE_INLINE void*   HashMapGetI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
-	PIG_CORE_INLINE void*  HashMapGetI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
-	PIG_CORE_INLINE void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
-	PIG_CORE_INLINE void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
-	PIG_CORE_INLINE void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
+	PIG_CORE_INLINE void*     HashMapAddU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
+	PIG_CORE_INLINE void*    HashMapAddU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
+	PIG_CORE_INLINE void*    HashMapAddU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
+	PIG_CORE_INLINE void*    HashMapAddU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
+	PIG_CORE_INLINE void*     HashMapAddI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
+	PIG_CORE_INLINE void*    HashMapAddI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
+	PIG_CORE_INLINE void*    HashMapAddI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
+	PIG_CORE_INLINE void*    HashMapAddI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
+	PIG_CORE_INLINE void*   HashMapAddPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
+	PIG_CORE_INLINE void*     HashMapGetU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
+	PIG_CORE_INLINE void*    HashMapGetU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
+	PIG_CORE_INLINE void*    HashMapGetU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
+	PIG_CORE_INLINE void*    HashMapGetU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
+	PIG_CORE_INLINE void*     HashMapGetI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
+	PIG_CORE_INLINE void*    HashMapGetI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
+	PIG_CORE_INLINE void*    HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
+	PIG_CORE_INLINE void*    HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
+	PIG_CORE_INLINE void*   HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
+	PIG_CORE_INLINE void   HashMapRemoveU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8);
+	PIG_CORE_INLINE void  HashMapRemoveU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16);
+	PIG_CORE_INLINE void  HashMapRemoveU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32);
+	PIG_CORE_INLINE void  HashMapRemoveU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64);
+	PIG_CORE_INLINE void   HashMapRemoveI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8);
+	PIG_CORE_INLINE void  HashMapRemoveI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16);
+	PIG_CORE_INLINE void  HashMapRemoveI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32);
+	PIG_CORE_INLINE void  HashMapRemoveI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64);
+	PIG_CORE_INLINE void HashMapRemovePntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr);
 #endif
 
 // +--------------------------------------------------------------+
@@ -168,7 +177,7 @@ plex HashMap
 #define HashMapAddI16Key(valueType, mapPntr, keyI16)    (valueType*)HashMapAddI16Key_(MakeHashMapTypeInfoFromTypes(i16,     valueType), (mapPntr), (keyI16))
 #define HashMapAddI32Key(valueType, mapPntr, keyI32)    (valueType*)HashMapAddI32Key_(MakeHashMapTypeInfoFromTypes(i32,     valueType), (mapPntr), (keyI32))
 #define HashMapAddI64Key(valueType, mapPntr, keyI64)    (valueType*)HashMapAddI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
-#define HashMapAddPntrKey(valueType, mapPntr, keyPntr) (valueType*)HashMapAddPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
+#define HashMapAddPntrKey(valueType, mapPntr, keyPntr) (valueType*)HashMapAddPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (key
 
 #define HashMapGetU8Key(valueType, mapPntr, keyU8)       (valueType*)HashMapGetU8Key_(MakeHashMapTypeInfoFromTypes(u8,      valueType), (mapPntr), (keyU8))
 #define HashMapGetU16Key(valueType, mapPntr, keyU16)    (valueType*)HashMapGetU16Key_(MakeHashMapTypeInfoFromTypes(u16,     valueType), (mapPntr), (keyU16))
@@ -179,6 +188,16 @@ plex HashMap
 #define HashMapGetI32Key(valueType, mapPntr, keyI32)    (valueType*)HashMapGetI32Key_(MakeHashMapTypeInfoFromTypes(i32,     valueType), (mapPntr), (keyI32))
 #define HashMapGetI64Key(valueType, mapPntr, keyI64)    (valueType*)HashMapGetI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
 #define HashMapGetPntrKey(valueType, mapPntr, keyPntr) (valueType*)HashMapGetPntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
+
+#define HashMapRemoveU8Key(valueType, mapPntr, keyU8)             HashMapRemoveU8Key_(MakeHashMapTypeInfoFromTypes(u8,      valueType), (mapPntr), (keyU8))
+#define HashMapRemoveU16Key(valueType, mapPntr, keyU16)          HashMapRemoveU16Key_(MakeHashMapTypeInfoFromTypes(u16,     valueType), (mapPntr), (keyU16))
+#define HashMapRemoveU32Key(valueType, mapPntr, keyU32)          HashMapRemoveU32Key_(MakeHashMapTypeInfoFromTypes(u32,     valueType), (mapPntr), (keyU32))
+#define HashMapRemoveU64Key(valueType, mapPntr, keyU64)          HashMapRemoveU64Key_(MakeHashMapTypeInfoFromTypes(u64,     valueType), (mapPntr), (keyU64))
+#define HashMapRemoveI8Key(valueType, mapPntr, keyI8)             HashMapRemoveI8Key_(MakeHashMapTypeInfoFromTypes(i8,      valueType), (mapPntr), (keyI8))
+#define HashMapRemoveI16Key(valueType, mapPntr, keyI16)          HashMapRemoveI16Key_(MakeHashMapTypeInfoFromTypes(i16,     valueType), (mapPntr), (keyI16))
+#define HashMapRemoveI32Key(valueType, mapPntr, keyI32)          HashMapRemoveI32Key_(MakeHashMapTypeInfoFromTypes(i32,     valueType), (mapPntr), (keyI32))
+#define HashMapRemoveI64Key(valueType, mapPntr, keyI64)          HashMapRemoveI64Key_(MakeHashMapTypeInfoFromTypes(i64,     valueType), (mapPntr), (keyI64))
+#define HashMapRemovePntrKey(valueType, mapPntr, keyPntr)       HashMapRemovePntrKey_(MakeHashMapTypeInfoFromTypes(void*,   valueType), (mapPntr), (keyPntr))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |
@@ -487,9 +506,9 @@ PEXP void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrI
 	}
 	
 	#if HASH_MAP_CLEAR_ITEMS_ON_REMOVE
-	MyMemSet(&removingSlotPntr[sizeof(u32)], HASH_MAP_CLEAR_ITEM_BYTE_VALUE, map->slotSize - sizeof(u32));
+	MyMemSet(&emptySlotPntr[sizeof(u32)], HASH_MAP_CLEAR_ITEM_BYTE_VALUE, map->slotSize - sizeof(u32));
 	#endif
-	*(u32*)removingSlotPntr = HASH_MAP_EMPTY_HASH;
+	*(u32*)emptySlotPntr = HASH_MAP_EMPTY_HASH;
 	
 	map->count--;
 }
@@ -527,6 +546,16 @@ PEXPI void*  HashMapGetI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 key
 PEXPI void*  HashMapGetI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32)  { return HashMapGet_(typeInfo, map, &keyI32); }
 PEXPI void*  HashMapGetI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64)  { return HashMapGet_(typeInfo, map, &keyI64); }
 PEXPI void* HashMapGetPntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr) { return HashMapGet_(typeInfo, map, &keyPntr); }
+
+PEXPI void   HashMapRemoveU8Key_(HashMapTypeInfo typeInfo, HashMap* map,    u8  keyU8)  { HashMapRemove_(typeInfo, map,  &keyU8); }
+PEXPI void  HashMapRemoveU16Key_(HashMapTypeInfo typeInfo, HashMap* map,   u16 keyU16)  { HashMapRemove_(typeInfo, map, &keyU16); }
+PEXPI void  HashMapRemoveU32Key_(HashMapTypeInfo typeInfo, HashMap* map,   u32 keyU32)  { HashMapRemove_(typeInfo, map, &keyU32); }
+PEXPI void  HashMapRemoveU64Key_(HashMapTypeInfo typeInfo, HashMap* map,   u64 keyU64)  { HashMapRemove_(typeInfo, map, &keyU64); }
+PEXPI void   HashMapRemoveI8Key_(HashMapTypeInfo typeInfo, HashMap* map,    i8  keyI8)  { HashMapRemove_(typeInfo, map,  &keyI8); }
+PEXPI void  HashMapRemoveI16Key_(HashMapTypeInfo typeInfo, HashMap* map,   i16 keyI16)  { HashMapRemove_(typeInfo, map, &keyI16); }
+PEXPI void  HashMapRemoveI32Key_(HashMapTypeInfo typeInfo, HashMap* map,   i32 keyI32)  { HashMapRemove_(typeInfo, map, &keyI32); }
+PEXPI void  HashMapRemoveI64Key_(HashMapTypeInfo typeInfo, HashMap* map,   i64 keyI64)  { HashMapRemove_(typeInfo, map, &keyI64); }
+PEXPI void HashMapRemovePntrKey_(HashMapTypeInfo typeInfo, HashMap* map, void* keyPntr) { HashMapRemove_(typeInfo, map, &keyPntr); }
 
 #endif //PIG_CORE_IMPLEMENTATION
 
