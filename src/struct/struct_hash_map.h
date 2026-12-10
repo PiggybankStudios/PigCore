@@ -483,8 +483,9 @@ PEXP void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrI
 {
 	NotNull(pntrInMapToRemove);
 	uxx removingSlotIndex = HashMapSlotIndexOf(map, pntrInMapToRemove);
-	u8* removingSlotPntr = (u8*)HashMapGetAtIndex_(typeInfo, map, removingSlotIndex) - map->valueOffset;
-	Assert(*(u32*)removingSlotPntr != HASH_MAP_EMPTY_HASH);
+	u8* removingSlotPntr = (u8*)HashMapGetKeyAtIndex_(typeInfo, map, removingSlotIndex);
+	NotNull(removingSlotPntr);
+	removingSlotPntr -= map->keyOffset;
 	
 	uxx emptySlotIndex = removingSlotIndex;
 	u8* emptySlotPntr = removingSlotPntr;
