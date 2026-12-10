@@ -112,7 +112,8 @@ plex HashMap
 	PIG_CORE_INLINE bool HashMapContainsKey_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
 	void* HashMapGetHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
 	PIG_CORE_INLINE void* HashMapGet_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyPntr);
-	PIG_CORE_INLINE void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex);
+	PIG_CORE_INLINE void* HashMapGetKeyAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex);
+	PIG_CORE_INLINE void* HashMapGetValueAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex);
 	PIG_CORE_INLINE uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap);
 	void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrInMapToRemove);
 	PIG_CORE_INLINE void HashMapRemoveHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash, const void* keyPntr);
@@ -158,16 +159,17 @@ plex HashMap
 	#define InitHashMap(keyType, valueType, mapPntr, arenaPntr)                                InitHashMap_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), 0)
 #endif
 
-#define HashMapAddHashed(keyType, valueType, mapPntr, keyHash, keyPntr)     (valueType*)HashMapAddHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
-#define HashMapAdd(keyType, valueType, mapPntr, keyPntr)                          (valueType*)HashMapAdd_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
-#define HashMapContainsKeyHashed(keyType, valueType, mapPntr, keyHash, keyPntr) HashMapContainsKeyHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
-#define HashMapContainsKey(keyType, valueType, mapPntr, keyPntr)                      HashMapContainsKey_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
-#define HashMapGetHashed(keyType, valueType, mapPntr, keyHash, keyPntr)     (valueType*)HashMapGetHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
-#define HashMapGet(keyType, valueType, mapPntr, keyPntr)                          (valueType*)HashMapGet_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
-#define HashMapGetAtIndex(keyType, valueType, mapPntr, slotIndex)          (valueType*)HashMapGetAtIndex_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (slotIndex))
-#define HashMapRemovePntr(keyType, valueType, mapPntr, pntrInMapToRemove)              HashMapRemovePntr_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (pntrInMapToRemove))
-#define HashMapRemoveHashed(keyType, valueType, mapPntr, keyHash, keyPntr)           HashMapRemoveHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
-#define HashMapRemove(keyType, valueType, mapPntr, keyPntr)                                HashMapRemove_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyPntr))
+#define HashMapAddHashed(keyType, valueType, mapPntr, keyHash, keyPntr)      (valueType*)HashMapAddHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapAdd(keyType, valueType, mapPntr, keyPntr)                           (valueType*)HashMapAdd_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapContainsKeyHashed(keyType, valueType, mapPntr, keyHash, keyPntr)  HashMapContainsKeyHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapContainsKey(keyType, valueType, mapPntr, keyPntr)                       HashMapContainsKey_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapGetHashed(keyType, valueType, mapPntr, keyHash, keyPntr)      (valueType*)HashMapGetHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapGet(keyType, valueType, mapPntr, keyPntr)                           (valueType*)HashMapGet_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (keyPntr))
+#define HashMapGetKeyAtIndex(keyType, valueType, mapPntr, slotIndex)       (keyType*)HashMapGetKeyAtIndex_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (slotIndex))
+#define HashMapGetValueAtIndex(keyType, valueType, mapPntr, slotIndex) (valueType*)HashMapGetValueAtIndex_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr),            (slotIndex))
+#define HashMapRemovePntr(keyType, valueType, mapPntr, pntrInMapToRemove)               HashMapRemovePntr_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (pntrInMapToRemove))
+#define HashMapRemoveHashed(keyType, valueType, mapPntr, keyHash, keyPntr)            HashMapRemoveHashed_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyHash), (keyPntr))
+#define HashMapRemove(keyType, valueType, mapPntr, keyPntr)                                 HashMapRemove_(MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (keyPntr))
 
 #define HashMapAddU8Key(valueType, mapPntr, keyU8)       (valueType*)HashMapAddU8Key_(MakeHashMapTypeInfoFromTypes(u8,      valueType), (mapPntr), (keyU8))
 #define HashMapAddU16Key(valueType, mapPntr, keyU16)    (valueType*)HashMapAddU16Key_(MakeHashMapTypeInfoFromTypes(u16,     valueType), (mapPntr), (keyU16))
@@ -217,12 +219,12 @@ PEXP void FreeHashMap(HashMap* map)
 }
 
 #if HASH_MAP_DEBUG_INFO
-void InitHashMap_(
+PEXP void InitHashMap_(
 	const char* filePath, uxx lineNumber, const char* funcName,
 	HashMapTypeInfo typeInfo,
 	HashMap* map, Arena* arena, uxx initialCountNeeded)
 #else
-void InitHashMap_(
+PEXP void InitHashMap_(
 	HashMapTypeInfo typeInfo,
 	HashMap* map, Arena* arena, uxx initialCountNeeded)
 #endif
@@ -447,7 +449,17 @@ PEXPI void* HashMapGet_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyP
 	return HashMapGetHashed_(typeInfo, map, keyHash, keyPntr);
 }
 
-PEXPI void* HashMapGetAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex)
+PEXPI void* HashMapGetKeyAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex)
+{
+	NotNull(map);
+	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
+	if (slotIndex >= map->numSlots) { return nullptr; }
+	u8* slotPntr = ((u8*)map->slots) + (map->slotSize * slotIndex);
+	u32 slotHash = *(u32*)&slotPntr[0];
+	if (slotHash == HASH_MAP_EMPTY_HASH) { return nullptr; }
+	return &slotPntr[map->keyOffset];
+}
+PEXPI void* HashMapGetValueAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex)
 {
 	NotNull(map);
 	AssertHashMapTypeInfoMatches(map->typeInfo, typeInfo);
