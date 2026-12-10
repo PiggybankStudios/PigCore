@@ -16,6 +16,16 @@ Description:
 	**       members. It's recommended that you use structures with no padding
 */
 
+//TODO: Use C++11 alignof(type)
+//TODO: Bitset approach to a slot that holds something that wants to be somewhere else?
+//TODO: Add a note about pointers not being stable to header
+//TODO: This is called Probing or Chaining
+//TODO: Fixed point math for fillLimit. A "u-norm"?
+//TODO: Work on padding in HashMap struct (move debug info, turn it off by default)
+//TODO: Debug mode performance is largely affected by Data Structures in base layer and optimizations to struct size and whanot
+//TODO: DJB2 hash?
+//TODO: Read Worse is Better rhetoric
+
 #ifndef _STRUCT_HASH_MAP_H
 #define _STRUCT_HASH_MAP_H
 
