@@ -92,7 +92,7 @@ functionDecor elementType*                Get_##arrayStructName##Slice(arrayStru
 functionDecor elementType            GetValue_##arrayStructName##Slice(arrayStructName##Slice* slice, uxx index)
 
 #define IMPLEMENT_TYPED_ARRAY_FUNCTIONS_DECOR(elementType, arrayStructName, functionDecor)                               \
-elementType arrayStructName##_DEFAULT; /* Implemented at the end of the macro for semicolon reasons */                   \
+elementType arrayStructName##_DEFAULT = ZEROED;                                                                          \
 functionDecor void Free_##arrayStructName(arrayStructName* array, Arena* arena)                                          \
 {                                                                                                                        \
 	NotNull(array);                                                                                                      \
@@ -315,8 +315,7 @@ functionDecor elementType* Get_##arrayStructName##Slice(arrayStructName##Slice* 
     	? &slice->items[index]                                                                                           \
     	: &arrayStructName##_DEFAULT;                                                                                    \
 }                                                                                                                        \
-/* Comes at the end so a semicolon is required when invoking the macro */                                                \
-elementType arrayStructName##_DEFAULT = ZEROED 
+typedef arrayStructName arrayStructName##_TYPEDEF_THAT_MAKES_SEMICOLON_REQUIRED_AT_END_OF_MACRO
 
 
 //TODO: Somehow we should make it so we can add semicolon after this macro and not have the compiler complain! This would make our syntax highlighting better in Sublime

@@ -179,14 +179,16 @@ void PrintHashMap(HashMap* map)
 	#else
 	PrintLine_D("HashMap %llu/%llu slots (slotSize=%llu, slots=%p)", map->count, map->numSlots, map->slotSize, map->slots);
 	#endif
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	uxx valueOffset = HashMap_ValueOffset(map->typeInfo);
 	for (uxx sIndex = 0; sIndex < map->numSlots; sIndex++)
 	{
 		u8* slotPntr = ((u8*)map->slots) + (sIndex * map->slotSize);
 		u32 slotHash = *(u32*)slotPntr;
 		if (slotHash != HASH_MAP_EMPTY_HASH)
 		{
-			u8* keyPntr = &slotPntr[map->keyOffset];
-			u8* valuePntr = &slotPntr[map->valueOffset];
+			u8* keyPntr = &slotPntr[keyOffset];
+			u8* valuePntr = &slotPntr[valueOffset];
 			if (map->typeInfo.valueSize == sizeof(Str8))
 			{
 				Str8 value = *(Str8*)valuePntr;

@@ -14,11 +14,12 @@ Description:
 	** NOTE: Keys are hashed and compared by raw bytes. If your key structure contains
 	**       padding then you need to clear it to a known value instead of just setting
 	**       members. It's recommended that you use structures with no padding
+	** NOTE: Pointers into the map are not very stable, the move after some additions
+	**       if the map needs to reallocate to grow, and also after some removals if
+	**       the slot you are pointing to is moved backwards towards it's desired slot
 */
 
-//TODO: Use C++11 alignof(type)
 //TODO: Bitset approach to a slot that holds something that wants to be somewhere else?
-//TODO: Add a note about pointers not being stable to header
 //TODO: This is called Probing or Chaining
 //TODO: Fixed point math for fillLimit. A "u-norm"?
 //TODO: Work on padding in HashMap struct (move debug info, turn it off by default)
@@ -36,7 +37,7 @@ Description:
 #include "misc/misc_hash.h"
 
 #ifndef HASH_MAP_DEBUG_INFO
-#define HASH_MAP_DEBUG_INFO DEBUG_BUILD
+#define HASH_MAP_DEBUG_INFO false
 #endif
 
 #ifndef HASH_MAP_CLEAR_ITEMS_ON_ADD
@@ -81,23 +82,19 @@ plex HashMap
 {
 	Arena* arena;
 	HashMapTypeInfo typeInfo;
-	
 	uxx slotSize;
-	uxx slotAlignment;
-	uxx keyOffset;
-	uxx valueOffset;
 	
 	r32 fillLimit;
+	
+	uxx count;
+	uxx numSlots;
+	void* slots;
 	
 	#if HASH_MAP_DEBUG_INFO
 	const char* creationFilePath;
 	uxx creationLineNumber;
 	const char* creationFuncName;
 	#endif
-	
-	uxx count;
-	uxx numSlots;
-	void* slots;
 };
 
 // +--------------------------------------------------------------+
@@ -156,6 +153,10 @@ plex HashMap
 // +--------------------------------------------------------------+
 // |                            Macros                            |
 // +--------------------------------------------------------------+
+
+#define HashMap_SlotAlignment(typeInfo) MaxUXX(MaxUXX((typeInfo).keyAlignment, (typeInfo).valueAlignment), (uxx)AlignmentOf(u32))
+#define HashMap_KeyOffset(typeInfo)     (sizeof(u32) + AlignOffset((void*)sizeof(u32), (typeInfo).keyAlignment))
+#define HashMap_ValueOffset(typeInfo)   (HashMap_KeyOffset(typeInfo) + (typeInfo).keySize + AlignOffset((void*)(HashMap_KeyOffset(typeInfo) + (typeInfo).keySize), (typeInfo).valueAlignment))
 
 #if HASH_MAP_DEBUG_INFO
 	#define InitHashMapWithInitial(keyType, valueType, mapPntr, arenaPntr, initialCountNeeded) InitHashMap_(__FILE__, __LINE__, __func__, MakeHashMapTypeInfoFromTypes(keyType, valueType), (mapPntr), (arenaPntr), (initialCountNeeded))
@@ -219,7 +220,8 @@ PEXP void FreeHashMap(HashMap* map)
 	{
 		NotNull(map->arena);
 		NotNull(map->slots);
-		FreeMemAligned(map->arena, map->slots, (map->numSlots * map->slotSize), map->slotAlignment);
+		uxx slotAlignment = HashMap_SlotAlignment(map->typeInfo);
+		FreeMemAligned(map->arena, map->slots, (map->numSlots * map->slotSize), slotAlignment);
 	}
 	ClearPointer(map);
 }
@@ -239,11 +241,11 @@ PEXP void InitHashMap_(
 	Assert(typeInfo.keySize > 0);
 	Assert(typeInfo.valueSize > 0);
 	map->typeInfo = typeInfo;
-	map->slotAlignment = MaxUXX(MaxUXX(typeInfo.keyAlignment, typeInfo.valueAlignment), (uxx)AlignmentOf(u32));
-	map->keyOffset = sizeof(u32) + AlignOffset((void*)sizeof(u32), typeInfo.keyAlignment);
-	map->valueOffset = map->keyOffset + typeInfo.keySize + AlignOffset((void*)(map->keyOffset + typeInfo.keySize), typeInfo.valueAlignment);
-	map->slotSize = map->valueOffset + typeInfo.valueSize;
-	map->slotSize += AlignOffset((void*)map->slotSize, map->slotAlignment);
+	uxx slotAlignment = HashMap_SlotAlignment(typeInfo);
+	uxx keyOffset = HashMap_KeyOffset(typeInfo);
+	uxx valueOffset = HashMap_ValueOffset(typeInfo);
+	map->slotSize = HashMap_ValueOffset(typeInfo) + typeInfo.valueSize;
+	map->slotSize += AlignOffset((void*)map->slotSize, slotAlignment);
 	map->fillLimit = HASH_MAP_DEFAULT_FILL_LIMIT;
 	#if HASH_MAP_DEBUG_INFO
 	map->creationFilePath = filePath;
@@ -256,7 +258,7 @@ PEXP void InitHashMap_(
 		map->numSlots = 8;
 		uxx initialSlotsNeeded = (uxx)CeilR32i(initialCountNeeded / map->fillLimit);
 		while (map->numSlots < initialSlotsNeeded) { map->numSlots *= 2; }
-		map->slots = AllocMemAligned(map->arena, map->numSlots * map->slotSize, map->slotAlignment);
+		map->slots = AllocMemAligned(map->arena, map->numSlots * map->slotSize, slotAlignment);
 		NotNull(map->slots);
 		MyMemSet(map->slots, 0x00, map->numSlots * map->slotSize);
 	}
@@ -282,7 +284,8 @@ PEXP bool HashMapGrow(HashMap* map, uxx countRequired)
 			fillLimitCount = (uxx)(newNumSlots * map->fillLimit);
 		}
 		// PrintLine_D("Growing hashmap from %llu to %llu slots", map->numSlots, newNumSlots);
-		void* newSlots = AllocMemAligned(map->arena, newNumSlots * map->slotSize, map->slotAlignment);
+		uxx slotAlignment = HashMap_SlotAlignment(map->typeInfo);
+		void* newSlots = AllocMemAligned(map->arena, newNumSlots * map->slotSize, slotAlignment);
 		AssertMsg(newSlots != nullptr, "Failed to grow HashMap!");
 		MyMemSet(newSlots, 0x00, newNumSlots * map->slotSize);
 		
@@ -322,8 +325,10 @@ PEXP void* HashMapAddHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash
 	AssertMsg(emptySlot != nullptr, "Failed to find empty slot in HashMap. Is fillLimit set correctly?");
 	
 	*(u32*)emptySlot = keyHash;
-	MyMemCopy(&emptySlot[map->keyOffset], keyPntr, map->typeInfo.keySize);
-	void* valuePntr = &emptySlot[map->valueOffset];
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	uxx valueOffset = HashMap_ValueOffset(map->typeInfo);
+	MyMemCopy(&emptySlot[keyOffset], keyPntr, map->typeInfo.keySize);
+	void* valuePntr = &emptySlot[valueOffset];
 	#if HASH_MAP_CLEAR_ITEMS_ON_ADD
 	MyMemSet(valuePntr, HASH_MAP_CLEAR_ITEM_BYTE_VALUE, map->typeInfo.valueSize);
 	#endif
@@ -340,6 +345,8 @@ PEXPI void* HashMapAdd_(HashMapTypeInfo typeInfo, HashMap* map, const void* keyP
 
 static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
 {
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	uxx valueOffset = HashMap_ValueOffset(map->typeInfo);
 	HashMap newMap = *map;
 	newMap.numSlots = newNumSlots;
 	newMap.slots = newSlots;
@@ -350,8 +357,8 @@ static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
 		u32 slotHash = *(u32*)slotPntr;
 		if (slotHash != HASH_MAP_EMPTY_HASH)
 		{
-			u8* keyPntr = &slotPntr[map->keyOffset];
-			u8* valuePntr = &slotPntr[map->valueOffset];
+			u8* keyPntr = &slotPntr[keyOffset];
+			u8* valuePntr = &slotPntr[valueOffset];
 			void* newSlotValue = HashMapAddHashed_(map->typeInfo, &newMap, slotHash, keyPntr);
 			MyMemCopy(newSlotValue, valuePntr, map->typeInfo.valueSize);
 		}
@@ -360,7 +367,8 @@ static void Hashmap_Remap(HashMap* map, uxx newNumSlots, void* newSlots)
 	{
 		NotNull(map->arena);
 		NotNull(map->slots);
-		FreeMemAligned(map->arena, map->slots, (map->numSlots * map->slotSize), map->slotAlignment);
+		uxx slotAlignment = HashMap_SlotAlignment(map->typeInfo);
+		FreeMemAligned(map->arena, map->slots, (map->numSlots * map->slotSize), slotAlignment);
 	}
 	map->slots = newSlots;
 	map->numSlots = newNumSlots;
@@ -375,6 +383,7 @@ PEXP bool HashMapContainsKeyHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 
 	
 	keyHash = (keyHash == HASH_MAP_EMPTY_HASH) ? keyHash+1 : keyHash; //make sure we don't use the empty hash value
 	
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
 	uxx hashSlotIndex = (keyHash % map->numSlots);
 	bool firstIteration = true;
 	uxx slotIndex = hashSlotIndex;
@@ -389,7 +398,7 @@ PEXP bool HashMapContainsKeyHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 
 		}
 		else if (slotHash == keyHash)
 		{
-			if (MyMemEquals(&slotPntr[map->keyOffset], keyPntr, map->typeInfo.keySize))
+			if (MyMemEquals(&slotPntr[keyOffset], keyPntr, map->typeInfo.keySize))
 			{
 				return true;
 			}
@@ -418,6 +427,8 @@ PEXP void* HashMapGetHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash
 	
 	keyHash = (keyHash == HASH_MAP_EMPTY_HASH) ? keyHash+1 : keyHash; //make sure we don't use the empty hash value
 	
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	uxx valueOffset = HashMap_ValueOffset(map->typeInfo);
 	uxx hashSlotIndex = (keyHash % map->numSlots);
 	bool firstIteration = true;
 	uxx slotIndex = hashSlotIndex;
@@ -432,9 +443,9 @@ PEXP void* HashMapGetHashed_(HashMapTypeInfo typeInfo, HashMap* map, u32 keyHash
 		}
 		else if (slotHash == keyHash)
 		{
-			if (MyMemEquals(&slotPntr[map->keyOffset], keyPntr, map->typeInfo.keySize))
+			if (MyMemEquals(&slotPntr[keyOffset], keyPntr, map->typeInfo.keySize))
 			{
-				return &slotPntr[map->valueOffset];
+				return &slotPntr[valueOffset];
 			}
 		}
 		slotIndex = (slotIndex+1) % map->numSlots;
@@ -459,7 +470,8 @@ PEXPI void* HashMapGetKeyAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx sl
 	u8* slotPntr = ((u8*)map->slots) + (map->slotSize * slotIndex);
 	u32 slotHash = *(u32*)&slotPntr[0];
 	if (slotHash == HASH_MAP_EMPTY_HASH) { return nullptr; }
-	return &slotPntr[map->keyOffset];
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	return &slotPntr[keyOffset];
 }
 PEXPI void* HashMapGetValueAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx slotIndex)
 {
@@ -469,7 +481,8 @@ PEXPI void* HashMapGetValueAtIndex_(HashMapTypeInfo typeInfo, HashMap* map, uxx 
 	u8* slotPntr = ((u8*)map->slots) + (map->slotSize * slotIndex);
 	u32 slotHash = *(u32*)&slotPntr[0];
 	if (slotHash == HASH_MAP_EMPTY_HASH) { return nullptr; }
-	return &slotPntr[map->valueOffset];
+	uxx valueOffset = HashMap_ValueOffset(map->typeInfo);
+	return &slotPntr[valueOffset];
 }
 
 PEXPI uxx HashMapSlotIndexOf(const HashMap* map, const void* pntrInMap)
@@ -487,7 +500,8 @@ PEXP void HashMapRemovePntr_(HashMapTypeInfo typeInfo, HashMap* map, void* pntrI
 	uxx removingSlotIndex = HashMapSlotIndexOf(map, pntrInMapToRemove);
 	u8* removingSlotPntr = (u8*)HashMapGetKeyAtIndex_(typeInfo, map, removingSlotIndex);
 	NotNull(removingSlotPntr);
-	removingSlotPntr -= map->keyOffset;
+	uxx keyOffset = HashMap_KeyOffset(map->typeInfo);
+	removingSlotPntr -= keyOffset;
 	
 	uxx emptySlotIndex = removingSlotIndex;
 	u8* emptySlotPntr = removingSlotPntr;

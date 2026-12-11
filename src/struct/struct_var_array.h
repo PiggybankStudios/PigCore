@@ -59,7 +59,7 @@ Description:
 #define VAR_ARRAY_MIN_SIZE    4 //items (a VarArray is actually 0 items until at least one element is pushed on. But at that point it jumps up to this number at least)
 
 #ifndef VAR_ARRAY_DEBUG_INFO
-#define VAR_ARRAY_DEBUG_INFO DEBUG_BUILD
+#define VAR_ARRAY_DEBUG_INFO false
 #endif
 
 #ifndef VAR_ARRAY_CLEAR_ITEMS_ON_ADD
