@@ -178,11 +178,7 @@ PEXP void AddRemapRange(PointerRemap* remap, uintptr_t from, uintptr_t to, size_
 	{
 		uxx newAllocCount = MaxUXX(remap->numRangesAlloc, 4);
 		while (newAllocCount < remap->numRanges+1) { newAllocCount *= 2; }
-		#if LANGUAGE_IS_C
-		uxx alignment = _Alignof(PointerRemapRange);
-		#else
-		uxx alignment = std::alignment_of<PointerRemapRange>();
-		#endif
+		uxx alignment = AlignmentOf(PointerRemapRange);
 		remap->ranges = (PointerRemapRange*)ReallocMemAligned(remap->arena, remap->ranges, sizeof(PointerRemapRange) * remap->numRangesAlloc, alignment, sizeof(PointerRemapRange) * newAllocCount, alignment);
 		remap->numRangesAlloc = newAllocCount;
 	}

@@ -156,16 +156,11 @@ plex Arena
 // +--------------------------------------------------------------+
 #define AllocTypeUnaligned(type, arenaPntr)         (type*)AllocMem(       (arenaPntr), (uxx)sizeof(type))
 #define AllocArrayUnaligned(type, arenaPntr, count) (type*)AllocMem(       (arenaPntr), (uxx)(sizeof(type) * (count)))
-#if LANGUAGE_IS_C
-#define AllocType(type, arenaPntr)                  (type*)AllocMemAligned((arenaPntr),              (uxx)sizeof(type),             (uxx)_Alignof(type))
-#define AllocArray(type, arenaPntr, count)          (type*)AllocMemAligned((arenaPntr),              (uxx)(sizeof(type) * (count)), (uxx)_Alignof(type))
-#define FreeArray(type, arenaPntr, count, allocPntr)       FreeMemAligned((arenaPntr),  (allocPntr), (uxx)(sizeof(type) * (count)), (uxx)_Alignof(type))
-#define FreeType(type, arenaPntr, allocPntr)               FreeMemAligned((arenaPntr),  (allocPntr), (uxx)sizeof(type),             (uxx)_Alignof(type))
-#else
-#define AllocType(type, arenaPntr)                  (type*)AllocMemAligned((arenaPntr),              (uxx)sizeof(type),             (uxx)std::alignment_of<type>())
-#define AllocArray(type, arenaPntr, count)          (type*)AllocMemAligned((arenaPntr),              (uxx)(sizeof(type) * (count)), (uxx)std::alignment_of<type>())
-#define FreeArray(type, arenaPntr, count, allocPntr)       FreeMemAligned((arenaPntr),  (allocPntr), (uxx)(sizeof(type) * (count)), (uxx)std::alignment_of<type>())
-#define FreeType(type, arenaPntr, allocPntr)               FreeMemAligned((arenaPntr),  (allocPntr), (uxx)sizeof(type),             (uxx)std::alignment_of<type>())
+#define AllocType(type, arenaPntr)                  (type*)AllocMemAligned((arenaPntr),              (uxx)sizeof(type),             (uxx)AlignmentOf(type))
+#define AllocArray(type, arenaPntr, count)          (type*)AllocMemAligned((arenaPntr),              (uxx)(sizeof(type) * (count)), (uxx)AlignmentOf(type))
+#define FreeArray(type, arenaPntr, count, allocPntr)       FreeMemAligned((arenaPntr),  (allocPntr), (uxx)(sizeof(type) * (count)), (uxx)AlignmentOf(type))
+#define FreeType(type, arenaPntr, allocPntr)               FreeMemAligned((arenaPntr),  (allocPntr), (uxx)sizeof(type),             (uxx)AlignmentOf(type))
+#if LANGUAGE_IS_CPP
 #define AllocAndNewWithArgs(classPntrVarName, arenaPntr, classType, ...) do \
 {                                                                           \
 	classPntrVarName = AllocType(classType, (arenaPntr));                   \

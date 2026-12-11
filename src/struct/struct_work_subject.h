@@ -83,13 +83,8 @@ plex WorkSubject
 	PIG_CORE_INLINE Str8 AllocStringInWorkSubject(Arena* arena, WorkSubject* subject, uxx stringIndex, Str8 stringValue, bool addNullTerm);
 #endif
 
-#if LANGUAGE_IS_C
-#define AllocStructInWorkSubject(type, arenaPntr, subjectPntr, sliceIndex) (type*)AllocStructInWorkSubject_((arenaPntr), (subjectPntr), (sliceIndex), sizeof(type), _Alignof(type))
-#define GetStructInWorkSubject(type, subjectPntr, sliceIndex) (type*)GetStructInWorkSubject_((subjectPntr), (sliceIndex), sizeof(type), _Alignof(type))
-#else
-#define AllocStructInWorkSubject(type, arenaPntr, subjectPntr, sliceIndex) (type*)AllocStructInWorkSubject_((arenaPntr), (subjectPntr), (sliceIndex), sizeof(type), std::alignment_of<type>())
-#define GetStructInWorkSubject(type, subjectPntr, sliceIndex) (type*)GetStructInWorkSubject_((subjectPntr), (sliceIndex), sizeof(type), std::alignment_of<type>())
-#endif
+#define AllocStructInWorkSubject(type, arenaPntr, subjectPntr, sliceIndex) (type*)AllocStructInWorkSubject_((arenaPntr), (subjectPntr), (sliceIndex), sizeof(type), AlignmentOf(type))
+#define GetStructInWorkSubject(type, subjectPntr, sliceIndex) (type*)GetStructInWorkSubject_((subjectPntr), (sliceIndex), sizeof(type), AlignmentOf(type))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |

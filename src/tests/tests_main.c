@@ -579,7 +579,7 @@ int main(int argc, char* argv[])
 		mat4 testMat11 = MakeMat4(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
 		mat4 testMat12 = MakeMat4_Const(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16);
 		
-		PrintLine_D("mat4: size=%zu align=%zu", sizeof(mat4), _Alignof(mat4));
+		PrintLine_D("mat4: size=%zu align=%zu", sizeof(mat4), AlignmentOf(mat4));
 		
 		PrintLine_D("mat4.Column[0]: offset=%zu size=%zu", STRUCT_VAR_OFFSET(mat4, Columns[0]), STRUCT_VAR_SIZE(mat4, Columns[0]));
 		PrintLine_D("mat4.Columns[1]: offset=%zu size=%zu", STRUCT_VAR_OFFSET(mat4, Columns[1]), STRUCT_VAR_SIZE(mat4, Columns[1]));
@@ -1227,7 +1227,7 @@ int main(int argc, char* argv[])
 	#if 1
 	{
 		HashMap map1;
-		InitHashMapWithInitial(u8, Str8, &map1, stdHeap, 0);
+		InitHashMapWithInitial(u8, Str8, &map1, stdHeap, 10);
 		PrintHashMap(&map1);
 		{ Str8* value = HashMapAddU8Key(Str8, &map1, 0); *value = StrLit("Zero");  }
 		{ Str8* value = HashMapAddU8Key(Str8, &map1, 1); *value = StrLit("One");   }

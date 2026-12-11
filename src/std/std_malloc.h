@@ -11,6 +11,7 @@ Description:
 
 #include "base/base_compiler_check.h"
 #include "base/base_defines_check.h"
+#include "base/base_macros.h"
 #include "std/std_includes.h"
 
 // +--------------------------------------------------------------+
@@ -28,11 +29,7 @@ Description:
 #else
 #define MyMallocAligned(numBytes, alignment) malloc(numBytes)
 #endif
-#if LANGUAGE_IS_CPP
-#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), std::alignment_of<type>())
-#else
-#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), _Alignof(type))
-#endif
+#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), AlignmentOf(type))
 #define MyRealloc(pntr, numBytes) realloc((pntr), (numBytes))
 #define MyFree(pntr) free(pntr)
 #if COMPILER_IS_MSVC
@@ -50,11 +47,7 @@ Description:
 
 #define MyMalloc(numBytes) malloc(numBytes)
 #define MyMallocAligned(numBytes, alignment) malloc(numBytes) //TODO: aligned_malloc needs to be implemented in our custom stdlib!
-#if LANGUAGE_IS_CPP
-#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), std::alignment_of<type>())
-#else
-#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), _Alignof(type))
-#endif
+#define MyMallocType(type) (type*)MyMallocAligned(sizeof(type), AlignmentOf(type))
 #define MyRealloc(pntr, numBytes) realloc((pntr), (numBytes)) //This will assert if called!
 #define MyFree(pntr) free(pntr) //This will assert if called!
 #define MyFreeAligned(pntr) MyFree(pntr)

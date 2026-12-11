@@ -62,17 +62,10 @@ plex SparseSetV3i
 #define SparseSetV3i_Hash(x, y, z) FnvHashV3((x), (y), (z)) //NOTE: CantorTriplet could be used but performs worse
 #define SparseSetV3i_IsEmpty(vector) ((vector).x == SparseSetV3i_EmptyValue && (vector).y == SparseSetV3i_EmptyValue && (vector).z == SparseSetV3i_EmptyValue)
 
-#if LANGUAGE_IS_C
-#define InitSparseSetV3i(type, setPntr, arenaPntr)   InitSparseSetV3i_((uxx)sizeof(type), (uxx)_Alignof(type), (setPntr), (arenaPntr))
-#define SparseSetV3iGet(type, setPntr, key)          ((type*)SparseSetV3iGet_((uxx)sizeof(type), (uxx)_Alignof(type), (setPntr), (key)))
-#define SparseSetV3iAdd(type, setPntr, key)          ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)_Alignof(type), (setPntr), (key), false))
-#define SparseSetV3iAddOrReplace(type, setPntr, key) ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)_Alignof(type), (setPntr), (key), true))
-#else
-#define InitSparseSetV3i(type, setPntr, arenaPntr)   InitSparseSetV3i_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (setPntr), (arenaPntr))
-#define SparseSetV3iGet(type, setPntr, key)          ((type*)SparseSetV3iGet_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (setPntr), (key)))
-#define SparseSetV3iAdd(type, setPntr, key)          ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (setPntr), (key), false))
-#define SparseSetV3iAddOrReplace(type, setPntr, key) ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (setPntr), (key), true))
-#endif
+#define InitSparseSetV3i(type, setPntr, arenaPntr)   InitSparseSetV3i_((uxx)sizeof(type), (uxx)AlignmentOf(type), (setPntr), (arenaPntr))
+#define SparseSetV3iGet(type, setPntr, key)          ((type*)SparseSetV3iGet_((uxx)sizeof(type), (uxx)AlignmentOf(type), (setPntr), (key)))
+#define SparseSetV3iAdd(type, setPntr, key)          ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)AlignmentOf(type), (setPntr), (key), false))
+#define SparseSetV3iAddOrReplace(type, setPntr, key) ((type*)SparseSetV3iAdd_((uxx)sizeof(type), (uxx)AlignmentOf(type), (setPntr), (key), true))
 
 #define SparseSetV3iAddValue(type, setPntr, key, value) do                    \
 {                                                                             \

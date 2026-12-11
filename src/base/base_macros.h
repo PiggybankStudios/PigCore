@@ -71,6 +71,13 @@ Description:
 #define THREAD_LOCAL thread_local
 #endif
 
+#if LANGUAGE_IS_C
+#define AlignmentOf(type) _Alignof(type) //works in C11 or greater, MSVC might complain unless you do /std:c11 or later
+#else
+// We used to use std::alignment_of<type>() but I guess alignof is available in the same versions of C++
+#define AlignmentOf(type) alignof(type) //works in C++11 or greater
+#endif
+
 // +--------------------------------------------------------------+
 // |                     Function Like Macros                     |
 // +--------------------------------------------------------------+

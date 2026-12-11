@@ -128,34 +128,16 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 // |                            Macros                            |
 // +--------------------------------------------------------------+
 #if VAR_ARRAY_DEBUG_INFO
-	#if LANGUAGE_IS_C
-	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (arena), (initialCountNeeded))
-	#define InitVarArray(type, arrayPntr, arena) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (arena), 0)
-	#else
-	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (arena), (initialCountNeeded))
-	#define InitVarArray(type, arrayPntr, arena) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (arena), 0)
-	#endif
+	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (arena), (initialCountNeeded))
+	#define InitVarArray(type, arrayPntr, arena) InitVarArray_(__FILE__, __LINE__, __func__, (uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (arena), 0)
 #else
-	#if LANGUAGE_IS_C
-	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (arena), (initialCountNeeded))
-	#define InitVarArray(type, arrayPntr, arena) InitVarArray_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (arena), 0)
-	#else
-	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (arena), (initialCountNeeded))
-	#define InitVarArray(type, arrayPntr, arena) InitVarArray_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (arena), 0)
-	#endif
+	#define InitVarArrayWithInitial(type, arrayPntr, arena, initialCountNeeded) InitVarArray_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (arena), (initialCountNeeded))
+	#define InitVarArray(type, arrayPntr, arena) InitVarArray_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (arena), 0)
 #endif
 
-#if LANGUAGE_IS_C
-#define VarArrayContains(type, arrayPntr, itemPntrInQuestion) VarArrayContains_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemPntrInQuestion))
-#else
-#define VarArrayContains(type, arrayPntr, itemPntrInQuestion) VarArrayContains_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemPntrInQuestion))
-#endif
+#define VarArrayContains(type, arrayPntr, itemPntrInQuestion) VarArrayContains_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemPntrInQuestion))
 
-#if LANGUAGE_IS_C
-#define VarArrayGetIndexOf(type, arrayPntr, itemInQuestion, indexOut) VarArrayGetIndexOf_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemInQuestion), (indexOut))
-#else
-#define VarArrayGetIndexOf(type, arrayPntr, itemInQuestion, indexOut) VarArrayGetIndexOf_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemInQuestion), (indexOut))
-#endif
+#define VarArrayGetIndexOf(type, arrayPntr, itemInQuestion, indexOut) VarArrayGetIndexOf_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemInQuestion), (indexOut))
 
 #define VarArrayLoop(arrayPntr, indexVarName)                               for (uxx indexVarName = 0; indexVarName < (arrayPntr)->length; indexVarName++)
 #define VarArrayLoopGet(type, varName, arrayPntr, indexVarName)             type* varName =  (((type*)(arrayPntr)->items) + (indexVarName));
@@ -164,13 +146,8 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 #define VarArrayLoopGetValueReverse(type, varName, arrayPntr, indexVarName) type  varName = *(((type*)(arrayPntr)->items) + ((arrayPntr)->length - 1) - (indexVarName));
 
 //Hard indicates we want to assertOnFailure, opposed to Soft which will return nullptr. Not specifying leads to implicitly using Hard variant
-#if LANGUAGE_IS_C
-#define VarArrayGetHard(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index), true))
-#define VarArrayGetSoft(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index), false))
-#else
-#define VarArrayGetHard(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index), true))
-#define VarArrayGetSoft(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index), false))
-#endif
+#define VarArrayGetHard(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index), true))
+#define VarArrayGetSoft(type, arrayPntr, index) ((type*)VarArrayGet_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index), false))
 #define VarArrayGet(type, arrayPntr, index) VarArrayGetHard(type, (arrayPntr), (index))
 
 //Shorthand for passing 0 for index
@@ -193,11 +170,7 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 #define VarArrayGetLastValueHard(type, arrayPntr) *VarArrayGetHard(type, (arrayPntr), (arrayPntr)->length-1)
 #define VarArrayGetLastValue(type, arrayPntr) VarArrayGetLastValueHard(type, (arrayPntr))
 
-#if LANGUAGE_IS_C
-#define VarArrayAdd(type, arrayPntr) (type*)VarArrayAdd_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr))
-#else
-#define VarArrayAdd(type, arrayPntr) (type*)VarArrayAdd_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr))
-#endif
+#define VarArrayAdd(type, arrayPntr) (type*)VarArrayAdd_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr))
 #define VarArrayAddValue(type, arrayPntr, value) do                  \
 {                                                                    \
 	/* We must evaluate (value) before manipulating the array */     \
@@ -210,11 +183,7 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 // This is simply an alias of VarArrayAddValue, but it's here to match the name of VarArrayPop below
 #define VarArrayPush(type, arrayPntr, value) VarArrayAddValue(type, (arrayPntr), (value))
 
-#if LANGUAGE_IS_C
-#define VarArrayAddMulti(type, arrayPntr, numItems) (type*)VarArrayAddMulti_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (numItems))
-#else
-#define VarArrayAddMulti(type, arrayPntr, numItems) (type*)VarArrayAddMulti_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (numItems))
-#endif
+#define VarArrayAddMulti(type, arrayPntr, numItems) (type*)VarArrayAddMulti_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (numItems))
 //NOTE: valuesPntr should never point to elements in the arrayPntr! We will access the valuesPntr AFTER the Add meaning the items may be reallocated and the pointer would be invalid!
 //      You can make a call to VarArrayGet for the valuesPntr argument, that call will be done after the Add so it will be safe
 #define VarArrayAddValues(type, arrayPntr, numValues, valuesPntr) do                    \
@@ -224,11 +193,7 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 	MyMemCopy(addedItemsPntr_NOCONFLICT, (valuesPntr), sizeof(type) * (numValues));     \
 } while(0)
 
-#if LANGUAGE_IS_C
-#define VarArrayInsert(type, arrayPntr, index) (type*)VarArrayInsert_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index))
-#else
-#define VarArrayInsert(type, arrayPntr, index) (type*)VarArrayInsert_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index))
-#endif
+#define VarArrayInsert(type, arrayPntr, index) (type*)VarArrayInsert_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index))
 //NOTE: The (value) portion is evaluated AFTER the Insert occurs, it's meaning may change if it's accessing the array or using a pointer from the array!
 #define VarArrayInsertValue(type, arrayPntr, index, value) do                       \
 {                                                                                   \
@@ -240,21 +205,13 @@ typedef ARRAY_VISIT_FUNC_DEF(ArrayVisitFunc_f);
 	*insertedItemPntr_NOCONFLICT = valueBeforeInsert_NOCONFLICT;                    \
 } while(0)
 
-#if LANGUAGE_IS_C
-#define VarArrayRemoveAt(type, arrayPntr, index) VarArrayRemoveAt_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index))
-#else
-#define VarArrayRemoveAt(type, arrayPntr, index) VarArrayRemoveAt_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index))
-#endif
+#define VarArrayRemoveAt(type, arrayPntr, index) VarArrayRemoveAt_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index))
 #define VarArrayGetAndRemoveValueAt(type, arrayPntr, index) VarArrayGetValue(type, (arrayPntr), (index)); VarArrayRemoveAt(type, (arrayPntr), (index))
 #define VarArrayPop(type, arrayPntr) VarArrayGetValue(type, (arrayPntr), (arrayPntr)->length-1); VarArrayRemoveAt(type, (arrayPntr), (arrayPntr)->length-1)
 #define VarArrayRemoveFirst(type, arrayPntr) VarArrayRemoveAt(type, (arrayPntr), 0)
 #define VarArrayRemoveLast(type, arrayPntr) VarArrayRemoveAt(type, (arrayPntr), (arrayPntr)->length-1)
 
-#if LANGUAGE_IS_C
-#define VarArrayRemove(type, arrayPntr, itemPntr) VarArrayRemove_((uxx)sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemPntr))
-#else
-#define VarArrayRemove(type, arrayPntr, itemPntr) VarArrayRemove_((uxx)sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemPntr))
-#endif
+#define VarArrayRemove(type, arrayPntr, itemPntr) VarArrayRemove_((uxx)sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemPntr))
 
 #if VAR_ARRAY_DEBUG_INFO
 #define VarArrayCopy(destArray, sourceArray, arenaPntr) VarArrayCopy_(__FILE__, __LINE__, __func__, (destArray), (sourceArray), (arenaPntr))

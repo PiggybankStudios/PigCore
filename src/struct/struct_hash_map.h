@@ -68,11 +68,7 @@ plex HashMapTypeInfo
 	.valueAlignment = (valueAlignmentValue),                                                              \
 }
 #define MakeHashMapTypeInfo(keySize, keyAlignment, valueSize, valueAlignment) NEW_STRUCT(HashMapTypeInfo)MakeHashMapTypeInfo_Const((keySize), (keyAlignment), (valueSize), (valueAlignment))
-#if LANGUAGE_IS_C
-#define MakeHashMapTypeInfoFromTypes(keyType, valueType) MakeHashMapTypeInfo(sizeof(keyType), (uxx)_Alignof(keyType), sizeof(valueType), (uxx)_Alignof(valueType))
-#else
-#define MakeHashMapTypeInfoFromTypes(keyType, valueType) MakeHashMapTypeInfo(sizeof(keyType), (uxx)std::alignment_of<keyType>(), sizeof(valueType), (uxx)std::alignment_of<valueType>())
-#endif
+#define MakeHashMapTypeInfoFromTypes(keyType, valueType) MakeHashMapTypeInfo(sizeof(keyType), (uxx)AlignmentOf(keyType), sizeof(valueType), (uxx)AlignmentOf(valueType))
 #define AssertHashMapTypeInfoMatches(mapTypeInfo, inputTypeInfo) do {                                                             \
 	AssertMsg((mapTypeInfo).keySize        == (inputTypeInfo).keySize,        "Incorrect key type passed to HashMap function");   \
 	AssertMsg((mapTypeInfo).keyAlignment   == (inputTypeInfo).keyAlignment,   "Incorrect key type passed to HashMap function");   \
@@ -243,11 +239,7 @@ PEXP void InitHashMap_(
 	Assert(typeInfo.keySize > 0);
 	Assert(typeInfo.valueSize > 0);
 	map->typeInfo = typeInfo;
-	#if LANGUAGE_IS_C
-	map->slotAlignment = MaxUXX(MaxUXX(typeInfo.keyAlignment, typeInfo.valueAlignment), (uxx)_Alignof(u32));
-	#else
-	map->slotAlignment = MaxUXX(MaxUXX(typeInfo.keyAlignment, typeInfo.valueAlignment), (uxx)std::alignment_of<u32>());
-	#endif
+	map->slotAlignment = MaxUXX(MaxUXX(typeInfo.keyAlignment, typeInfo.valueAlignment), (uxx)AlignmentOf(u32));
 	map->keyOffset = sizeof(u32) + AlignOffset((void*)sizeof(u32), typeInfo.keyAlignment);
 	map->valueOffset = map->keyOffset + typeInfo.keySize + AlignOffset((void*)(map->keyOffset + typeInfo.keySize), typeInfo.valueAlignment);
 	map->slotSize = map->valueOffset + typeInfo.valueSize;

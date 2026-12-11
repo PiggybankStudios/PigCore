@@ -80,38 +80,19 @@ plex BktArray
 // +--------------------------------------------------------------+
 // |                            Macros                            |
 // +--------------------------------------------------------------+
-#if LANGUAGE_IS_C	
-#define InitBktArrayWithInitial(type, arrayPntr, arenaPntr, defaultBucketSize, initialCountNeeded) InitBktArrayWithInitial_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (arenaPntr), (defaultBucketSize), (initialCountNeeded))
-#else
-#define InitBktArrayWithInitial(type, arrayPntr, arenaPntr, defaultBucketSize, initialCountNeeded) InitBktArrayWithInitial_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (arenaPntr), (defaultBucketSize), (initialCountNeeded))
-#endif
+#define InitBktArrayWithInitial(type, arrayPntr, arenaPntr, defaultBucketSize, initialCountNeeded) InitBktArrayWithInitial_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (arenaPntr), (defaultBucketSize), (initialCountNeeded))
 #define InitBktArray(type, arrayPntr, arenaPntr, defaultBucketSize) InitBktArrayWithInitial(type, (arrayPntr), (arenaPntr), (defaultBucketSize), 0)
 
 //Hard indicates we want to assertOnFailure, opposed to Soft which will return nullptr. Not specifying leads to implicitly using Hard variant
-#if LANGUAGE_IS_C
-#define BktArrayGetHard(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index), true)
-#define BktArrayGetSoft(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index), false)
-#else
-#define BktArrayGetHard(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index), true)
-#define BktArrayGetSoft(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index), false)
-#endif
+#define BktArrayGetHard(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index), true)
+#define BktArrayGetSoft(type, arrayPntr, index) (type*)BktArrayGet_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index), false)
 #define BktArrayGet(type, arrayPntr, index) BktArrayGetHard(type, (arrayPntr), (index))
 
-#if LANGUAGE_IS_C
-#define BktArrayGetIndexOf(type, arrayPntr, itemInQuestion) BktArrayGetIndexOf_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemInQuestion))
-#define BktArrayContains(type, arrayPntr, itemInQuestion) BktArrayContains_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemInQuestion))
-#else
-#define BktArrayGetIndexOf(type, arrayPntr, itemInQuestion) BktArrayGetIndexOf_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemInQuestion))
-#define BktArrayContains(type, arrayPntr, itemInQuestion) BktArrayContains_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemInQuestion))
-#endif
+#define BktArrayGetIndexOf(type, arrayPntr, itemInQuestion) BktArrayGetIndexOf_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemInQuestion))
+#define BktArrayContains(type, arrayPntr, itemInQuestion) BktArrayContains_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemInQuestion))
 
-#if LANGUAGE_IS_C
-#define BktArrayAdd(type, arrayPntr) (type*)BktArrayAdd_(sizeof(type), (uxx)_Alignof(type), (arrayPntr))
-#define BktArrayAddSomewhere(type, arrayPntr) (type*)BktArrayAddSomewhere_(sizeof(type), (uxx)_Alignof(type), (arrayPntr))
-#else
-#define BktArrayAdd(type, arrayPntr) (type*)BktArrayAdd_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr))
-#define BktArrayAddSomewhere(type, arrayPntr) (type*)BktArrayAddSomewhere_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr))
-#endif
+#define BktArrayAdd(type, arrayPntr) (type*)BktArrayAdd_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr))
+#define BktArrayAddSomewhere(type, arrayPntr) (type*)BktArrayAddSomewhere_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr))
 #define BktArrayAddValue(type, arrayPntr, value) do                  \
 {                                                                    \
 	/* We must evaluate (value) before manipulating the array */     \
@@ -133,13 +114,8 @@ plex BktArray
 // This is simply an alias of BktArrayAddValue, but it's here to match the name of BktArrayPop below
 #define BktArrayPush(type, arrayPntr, value) BktArrayAddValue(type, (arrayPntr), (value))
 
-#if LANGUAGE_IS_C
-#define BktArrayAddMulti(type, arrayPntr, numItems) (type*)BktArrayAddMulti_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (numItems))
-#define BktArrayAddArray(type, destArrayPntr, srcArrayPntr) (type*)BktArrayAddArray_(sizeof(type), (uxx)_Alignof(type), (destArrayPntr), (srcArrayPntr))
-#else
-#define BktArrayAddMulti(type, arrayPntr, numItems) (type*)BktArrayAddMulti_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (numItems))
-#define BktArrayAddArray(type, destArrayPntr, srcArrayPntr) (type*)BktArrayAddArray_(sizeof(type), (uxx)std::alignment_of<type>(), (destArrayPntr), (srcArrayPntr))
-#endif
+#define BktArrayAddMulti(type, arrayPntr, numItems) (type*)BktArrayAddMulti_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (numItems))
+#define BktArrayAddArray(type, destArrayPntr, srcArrayPntr) (type*)BktArrayAddArray_(sizeof(type), (uxx)AlignmentOf(type), (destArrayPntr), (srcArrayPntr))
 #define BktArrayAddValues(type, arrayPntr, numValues, valuesPntr) do                    \
 {                                                                                       \
 	type* addedItemsPntr_NOCONFLICT = BktArrayAddMulti(type, (arrayPntr), (numValues)); \
@@ -147,19 +123,10 @@ plex BktArray
 	MyMemCopy(addedItemsPntr_NOCONFLICT, (valuesPntr), sizeof(type) * (numValues));     \
 } while(0)
 
-#if LANGUAGE_IS_C
-#define BktArrayRemoveAt(type, arrayPntr, index) BktArrayRemoveAt_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index))
-#define BktArrayRemove(type, arrayPntr, itemToRemovePntr) BktArrayRemove_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (itemToRemovePntr))
-#else
-#define BktArrayRemoveAt(type, arrayPntr, index) BktArrayRemoveAt_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index))
-#define BktArrayRemove(type, arrayPntr, itemToRemovePntr) BktArrayRemove_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (itemToRemovePntr))
-#endif
+#define BktArrayRemoveAt(type, arrayPntr, index) BktArrayRemoveAt_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index))
+#define BktArrayRemove(type, arrayPntr, itemToRemovePntr) BktArrayRemove_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (itemToRemovePntr))
 
-#if LANGUAGE_IS_C
-#define BktArrayInsert(type, arrayPntr, index) (type*)BktArrayInsert_(sizeof(type), (uxx)_Alignof(type), (arrayPntr), (index))
-#else
-#define BktArrayInsert(type, arrayPntr, index) (type*)BktArrayInsert_(sizeof(type), (uxx)std::alignment_of<type>(), (arrayPntr), (index))
-#endif
+#define BktArrayInsert(type, arrayPntr, index) (type*)BktArrayInsert_(sizeof(type), (uxx)AlignmentOf(type), (arrayPntr), (index))
 #define BktArrayInsertValue(type, arrayPntr, index, value) do                    \
 {                                                                                \
 	/* We must evaluate (value) before manipulating the array */                 \
