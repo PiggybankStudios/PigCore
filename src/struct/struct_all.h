@@ -16,6 +16,7 @@ Description:
 #include "struct/struct_faces.h"
 #include "struct/struct_font_char_range.h"
 #include "struct/struct_hash_map.h"
+#include "struct/struct_id_map.h"
 #include "struct/struct_image_data.h"
 #include "struct/struct_lines.h"
 #include "struct/struct_matrices.h"
