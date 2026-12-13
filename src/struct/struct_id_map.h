@@ -43,6 +43,8 @@ typedef HashMap IdMap;
 #define IdMapAdd(valueType, mapPntr, keyU64)                              (valueType*)IdMapAdd_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (keyU64))
 #define IdMapContainsKey(valueType, mapPntr, keyU64)                          IdMapContainsKey_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (keyU64))
 #define IdMapGet(valueType, mapPntr, keyU64)                              (valueType*)IdMapGet_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (keyU64))
+#define IdMapGetSlotAtIndex(valueType, mapPntr, slotIndex)               HashMapSlotKeyAtIndex_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (slotIndex))
+#define IdMapGetHashAtIndex(valueType, mapPntr, slotIndex)               HashMapHashKeyAtIndex_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (slotIndex))
 #define IdMapGetKeyAtIndex(valueType, mapPntr, slotIndex)           (u64*)HashMapGetKeyAtIndex_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (slotIndex))
 #define IdMapGetValueAtIndex(valueType, mapPntr, slotIndex) (valueType*)HashMapGetValueAtIndex_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (slotIndex))
 #define IdMapRemovePntr(valueType, mapPntr, pntrInMapToRemove)               HashMapRemovePntr_(MakeHashMapTypeInfoFromTypes(u64, valueType), (mapPntr), (pntrInMapToRemove))
