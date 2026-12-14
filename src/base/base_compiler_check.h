@@ -190,7 +190,7 @@ Description:
 #elif defined(_WIN64) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
 #define TARGET_IS_32BIT 0
 #define TARGET_IS_64BIT 1
-#elif defined(_WIN32) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
+#elif defined(_WIN32) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 4)
 #define TARGET_IS_32BIT 1
 #define TARGET_IS_64BIT 0
 #else
