@@ -722,6 +722,8 @@ PEXP bool OsReadFile(FilePath path, Arena* arena, bool convertNewLines, Slice* c
 			return false;
 		}
 		
+		fclose(fileHandle);
+		
 		contentsOut->chars[contentsOut->length] = '\0';
 		
 		if (convertNewLines)

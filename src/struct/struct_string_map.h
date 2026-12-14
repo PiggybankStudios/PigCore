@@ -48,7 +48,7 @@ plex StrMap
 	#define InitStrMapWithInitial(valueType, mapPntr, arenaPntr, initialCountNeeded) InitStrMap_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), (initialCountNeeded));
 	#define InitStrMap(valueType, mapPntr, arenaPntr, initialCountNeeded)            InitStrMap_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), 0);
 	#endif
-#define StrMapAdd(valueType, mapPntr, keyStr) (valueType*)StrMapAdd_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (keyStr))
+#define StrMapAdd(valueType, mapPntr, keyStr) (valueType*)StrMapAdd_((u32)sizeof(valueType), (u16)AlignmentOf(valueType), (mapPntr), (keyStr))
 
 // +--------------------------------------------------------------+
 // |                   Function Implementations                   |
