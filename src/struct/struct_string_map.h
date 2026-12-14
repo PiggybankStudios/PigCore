@@ -35,7 +35,7 @@ plex StrMap
 	#else
 	void InitStrMap_(u32 valueSize, u16 valueAlignment, StrMap* map, Arena* arena, uxx initialCountNeeded);
 	#endif
-	PIG_CORE_INLINE void* StrMapAdd_(uxx valueSize, uxx valueAlignment, StrMap* map, Str8 key);
+	PIG_CORE_INLINE void* StrMapAdd_(u32 valueSize, u16 valueAlignment, StrMap* map, Str8 key);
 #endif
 
 // +--------------------------------------------------------------+
@@ -82,8 +82,11 @@ PEXP void InitStrMap_(u32 valueSize, u16 valueAlignment, StrMap* map, Arena* are
 	);
 }
 
-PEXPI void* StrMapAdd_(uxx valueSize, uxx valueAlignment, StrMap* map, Str8 key)
+PEXPI void* StrMapAdd_(u32 valueSize, u16 valueAlignment, StrMap* map, Str8 key)
 {
+	NotNull(map);
+	AssertMsg(valueSize == map->map.typeInfo.valueSize, "Incorrect value type passed to StrMap function");
+	AssertMsg(valueAlignment == map->map.typeInfo.valueAlignment, "Incorrect value type passed to StrMap function");
 	Str8* newKeyEntry = VarArrayAdd(Str8, &map->keys);
 	NotNull(newKeyEntry);
 	*newKeyEntry = AllocStr8(map->map.arena, key);
