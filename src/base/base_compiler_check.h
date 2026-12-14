@@ -128,18 +128,28 @@ Description:
 #define TARGET_IS_N64 0
 #endif
 
-#if defined(__arm64__) || defined(__aarch64__) || defined(__arm__)
+#if (TARGET_IS_WEB || TARGET_IS_ORCA || defined(__wasm__))
 #define TARGET_IS_INTEL 0
-#define TARGET_IS_ARM   1
+#define TARGET_IS_ARM   0
 #define TARGET_IS_MIPS  0
-#elif TARGET_IS_N64
+#define TARGET_IS_WASM  1
+#elif (TARGET_IS_N64 || defined(__mips__)) //TODO: Should we check TARGET_IS_PLAYDATE_DEVICE?
 #define TARGET_IS_INTEL 0
 #define TARGET_IS_ARM   0
 #define TARGET_IS_MIPS  1
-#else
+#define TARGET_IS_WASM  0
+#elif (defined(__aarch64__) || defined(__arm64__) || defined(__arm__) || defined(_M_ARM) || defined(_M_ARM64) || defined(_M_ARM64EC))
+#define TARGET_IS_INTEL 0
+#define TARGET_IS_ARM   1
+#define TARGET_IS_MIPS  0
+#define TARGET_IS_WASM  0
+#elif (defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64) || defined(__i386__) || defined(_M_IX86))
 #define TARGET_IS_INTEL 1
 #define TARGET_IS_ARM   0
 #define TARGET_IS_MIPS  0
+#define TARGET_IS_WASM  0
+#else
+#error Failed to identify the target CPU architecture (INTEL, ARM, MIPS, WASM)
 #endif
 
 //Make sure we have exactly one of the TARGET defines set to true
@@ -173,19 +183,18 @@ Description:
 #define TARGET_IS_PLAYDATE 0
 #endif
 
-#if (TARGET_IS_WEB || TARGET_IS_ORCA)
-#define TARGET_IS_WASM 1
-#else
-#define TARGET_IS_WASM 0
-#endif
-
 //TODO: Is there a more robust way to determine whether we are compiling 32-bit or 64-bit?
-#if (TARGET_IS_WASM || TARGET_IS_PLAYDATE_DEVICE || TARGET_IS_N64 || (TARGET_IS_ARM && !defined(__arm64__)))
+#if (TARGET_IS_WASM || TARGET_IS_PLAYDATE_DEVICE || TARGET_IS_N64)
+#define TARGET_IS_32BIT 1
+#define TARGET_IS_64BIT 0
+#elif defined(_WIN64) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
+#define TARGET_IS_32BIT 0
+#define TARGET_IS_64BIT 1
+#elif defined(_WIN32) || (defined(__SIZEOF_POINTER__) && __SIZEOF_POINTER__ == 8)
 #define TARGET_IS_32BIT 1
 #define TARGET_IS_64BIT 0
 #else
-#define TARGET_IS_32BIT 0
-#define TARGET_IS_64BIT 1
+#error Failed to identify if the target CPU is 32-bit or 64-bit
 #endif
 
 #if (TARGET_IS_WASM || TARGET_IS_PLAYDATE)
