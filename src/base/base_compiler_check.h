@@ -128,7 +128,7 @@ Description:
 #define TARGET_IS_N64 0
 #endif
 
-#if defined(__arm64__) || defined(__aarch64__)
+#if defined(__arm64__) || defined(__aarch64__) || defined(__arm__)
 #define TARGET_IS_INTEL 0
 #define TARGET_IS_ARM   1
 #define TARGET_IS_MIPS  0
@@ -180,7 +180,7 @@ Description:
 #endif
 
 //TODO: Is there a more robust way to determine whether we are compiling 32-bit or 64-bit?
-#if (TARGET_IS_WASM || TARGET_IS_PLAYDATE_DEVICE || TARGET_IS_N64)
+#if (TARGET_IS_WASM || TARGET_IS_PLAYDATE_DEVICE || TARGET_IS_N64 || (TARGET_IS_ARM && !defined(__arm64__)))
 #define TARGET_IS_32BIT 1
 #define TARGET_IS_64BIT 0
 #else
