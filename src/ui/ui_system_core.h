@@ -103,9 +103,9 @@ plex UiId
 #define MakeUiId(id, str, index)                      NEW_STRUCT(UiId)MakeUiId_Const((id), (str), (index))
 #define UiId_None       MakeUiId(0, Str8_Empty, 0)
 #define UiId_None_Const MakeUiId_Const(0, Str8_Empty_Const, 0)
-#define UiId_Root_U64   0x6D216EB70FEE0D58ull
-#define UiId_Root       MakeUiId(UiId_Root_U64, StrLit(PIG_UI_ROOT_ID_STR), PIG_UI_ID_INDEX_NONE)
-#define UiId_Root_Const MakeUiId_Const(UiId_Root_U64, StrLit_Const(PIG_UI_ROOT_ID_STR), PIG_UI_ID_INDEX_NONE)
+#define UiId_Root_UXX   ((uxx)0x6D216EB70FEE0D58ull)
+#define UiId_Root       MakeUiId(UiId_Root_UXX, StrLit(PIG_UI_ROOT_ID_STR), PIG_UI_ID_INDEX_NONE)
+#define UiId_Root_Const MakeUiId_Const(UiId_Root_UXX, StrLit_Const(PIG_UI_ROOT_ID_STR), PIG_UI_ID_INDEX_NONE)
 
 //This is the most convenient way to give a UiId from a string literal, like UiIdLit("Element1")
 #define UiIdLit(idStrLit)             CalcUiId(UiId_None, StrLit(idStrLit),    PIG_UI_ID_INDEX_NONE)
