@@ -15,6 +15,7 @@ Description:
 #include "base/base_macros.h"
 #include "base/base_assert.h"
 #include "struct/struct_string.h"
+#include "misc/misc_hash.h"
 #include "struct/struct_var_array.h"
 #include "struct/struct_hash_map.h"
 
@@ -24,5 +25,73 @@ plex StrMap
 	HashMap map;
 	VarArray keys; //Str8
 };
+
+// +--------------------------------------------------------------+
+// |                 Header Function Declarations                 |
+// +--------------------------------------------------------------+
+#if !PIG_CORE_IMPLEMENTATION
+	#if HASH_MAP_DEBUG_INFO
+	void InitStrMap_(const char* filePath, uxx lineNumber, const char* funcName, u32 valueSize, u16 valueAlignment, StrMap* map, Arena* arena, uxx initialCountNeeded);
+	#else
+	void InitStrMap_(u32 valueSize, u16 valueAlignment, StrMap* map, Arena* arena, uxx initialCountNeeded);
+	#endif
+	PIG_CORE_INLINE void* StrMapAdd_(uxx valueSize, uxx valueAlignment, StrMap* map, Str8 key);
+#endif
+
+// +--------------------------------------------------------------+
+// |                            Macros                            |
+// +--------------------------------------------------------------+
+#if HASH_MAP_DEBUG_INFO
+	#define InitStrMapWithInitial(valueType, mapPntr, arenaPntr, initialCountNeeded) InitStrMap_(__FILE__, __LINE__, __func__, sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), (initialCountNeeded));
+	#define InitStrMap(valueType, mapPntr, arenaPntr)                                InitStrMap_(__FILE__, __LINE__, __func__, sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), 0);
+	#else
+	#define InitStrMapWithInitial(valueType, mapPntr, arenaPntr, initialCountNeeded) InitStrMap_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), (initialCountNeeded));
+	#define InitStrMap(valueType, mapPntr, arenaPntr, initialCountNeeded)            InitStrMap_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (arenaPntr), 0);
+	#endif
+#define StrMapAdd(valueType, mapPntr, keyStr) (valueType*)StrMapAdd_(sizeof(valueType), AlignmentOf(valueType), (mapPntr), (keyStr))
+
+// +--------------------------------------------------------------+
+// |                   Function Implementations                   |
+// +--------------------------------------------------------------+
+#if PIG_CORE_IMPLEMENTATION
+
+#if HASH_MAP_DEBUG_INFO
+PEXP void InitStrMap_(const char* filePath, uxx lineNumber, const char* funcName, u32 valueSize, u16 valueAlignment, StrMap* map, Arena* arena, uxx initialCountNeeded)
+#else
+PEXP void InitStrMap_(u32 valueSize, u16 valueAlignment, StrMap* map, Arena* arena, uxx initialCountNeeded)
+#endif
+{
+	NotNull(map);
+	NotNull(arena);
+	HashMapTypeInfo typeInfo = MakeHashMapTypeInfo_Const(sizeof(Str8), AlignmentOf(Str8), valueSize, valueAlignment);
+	
+	InitHashMap_(
+		#if HASH_MAP_DEBUG_INFO
+		filePath, lineNumber, funcName,
+		#endif
+		typeInfo, &map->map, arena, initialCountNeeded
+	);
+	
+	InitVarArray_(
+		#if VAR_ARRAY_DEBUG_INFO && HASH_MAP_DEBUG_INFO
+		filePath, lineNumber, funcName,
+		#elif VAR_ARRAY_DEBUG_INFO
+		__FILE__, __LINE__, __func__,
+		#endif
+		sizeof(Str8), AlignmentOf(Str8), &map->keys, arena, initialCountNeeded
+	);
+}
+
+PEXPI void* StrMapAdd_(uxx valueSize, uxx valueAlignment, StrMap* map, Str8 key)
+{
+	Str8* newKeyEntry = VarArrayAdd(Str8, &map->keys);
+	NotNull(newKeyEntry);
+	*newKeyEntry = AllocStr8(map->map.arena, key);
+	u32 keyHash = FnvHashStrU32(*newKeyEntry);
+	void* result = HashMapAddHashed_(map->map.typeInfo, &map->map, keyHash, newKeyEntry);
+	return result;
+}
+
+#endif //PIG_CORE_IMPLEMENTATION
 
 #endif //  _STRUCT_STRING_MAP_H
