@@ -596,8 +596,8 @@ void AppInit(void)
 	testFont = InitFont(stdHeap, StrLit("testFont"));
 	if (useActiveFont)
 	{
-		Result attachResult = Result_None;
-		Result bakeResult = Result_None;
+		Result attachResult = Result_None; UNUSED(attachResult);
+		Result bakeResult = Result_None; UNUSED(bakeResult);
 		FontCharRange basicCharRanges[] = {
 			FontCharRange_ASCII,
 			// FontCharRange_LowercaseLetters,

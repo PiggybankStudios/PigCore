@@ -11,9 +11,9 @@ Date:   08\15\2026
 
 //NOTE: This macro runs the condition twice on failure!
 //      The formatStr MUST be a string literal
-#define AssertFmt(condition, formatStr, ...) if (!(condition)) { PrintLine_E("Assert(" #condition ") Failed! Message:\n" formatStr, ##__VA_ARGS__); AssertMsg((condition), CheckStrLit(formatStr)) }
+#define AssertFmt(condition, formatStr, ...) do { if (!(condition)) { PrintLine_E("Assert(" #condition ") Failed! Message:\n" formatStr, ##__VA_ARGS__); AssertMsg((condition), CheckStrLit(formatStr)); } } while(0)
 #if DEBUG_BUILD
-#define DebugAssertFmt(condition, formatStr, ...) if (!(condition)) { PrintLine_E("Assert(" #condition ") Failed! Message:\n" formatStr, ##__VA_ARGS__); AssertMsg((condition), CheckStrLit(formatStr)) }
+#define DebugAssertFmt(condition, formatStr, ...) do { if (!(condition)) { PrintLine_E("Assert(" #condition ") Failed! Message:\n" formatStr, ##__VA_ARGS__); AssertMsg((condition), CheckStrLit(formatStr)); } } while(0)
 #else
 #define DebugAssertFmt(condition, formatStr, ...) //nothing
 #endif

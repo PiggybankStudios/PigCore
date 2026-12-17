@@ -1309,7 +1309,7 @@ int main(int argc, char* argv[])
 		*IdMapAdd(Str8, &map2, 9) = StrLit("Nine");
 		PrintIdMap(&map2);
 		
-		StrMap map3;
+		// StrMap map3;
 		// InitStrMapWithInitial(Str8, &map3, stdHeap, 0);
 	}
 	#endif
