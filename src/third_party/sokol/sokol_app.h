@@ -10466,9 +10466,13 @@ _SOKOL_PRIVATE int _sapp_android_main_cb(int fd, int events, void* data) {
 }
 
 _SOKOL_PRIVATE bool _sapp_android_should_update(void) {
-    bool is_in_front = _sapp.android.has_resumed && _sapp.android.has_focus;
+	//NOTE: Changed by Taylor.
+	//      We use to check _sapp.android.has_focus
+	//      This causes problems when multi-tasking features are used modern Android.
+	//      We can be visible without having focus.
+    bool is_resumed = _sapp.android.has_resumed;
     bool has_surface = _sapp.android.surface != EGL_NO_SURFACE;
-    return is_in_front && has_surface;
+    return is_resumed && has_surface;
 }
 
 _SOKOL_PRIVATE void _sapp_android_show_keyboard(bool shown) {
